@@ -1,0 +1,1937 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sample Test 1 - Revision for the First Term Test - Grade 10 | Ms Lê Hằng English</title>
+    <!-- Google Fonts: Nunito & Quicksand -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:ital,wght@0,500;0,600;0,700;0,800;0,900;1,600&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Canvas Confetti -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <style>
+        :root {
+            --primary-purple: #8854C0;
+            --primary-yellow: #FDCB6E;
+            --primary-teal: #00C9A7;
+            --primary-pink: #FF9FF3;
+            --primary-blue: #54A0FF;
+            --correct-green: #00D26A;
+            --correct-dark: #00A854;
+            --wrong-red: #FF4757;
+            --wrong-dark: #D63031;
+        }
+
+        * {
+            box-sizing: border-box;
+            font-family: 'Nunito', 'Quicksand', sans-serif;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            background: linear-gradient(-45deg, #8854C0, #FF9FF3, #FDCB6E, #00C9A7, #54A0FF);
+            background-size: 400% 400%;
+            animation: gradientFlow 16s ease infinite;
+            color: #2D3436;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        @keyframes gradientFlow {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* Floating SVG Patterns Layer */
+        .floating-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+            mix-blend-mode: overlay;
+            opacity: 0.55;
+        }
+
+        .floating-item {
+            position: absolute;
+            animation: floatMove linear infinite;
+            user-select: none;
+        }
+
+        @keyframes floatMove {
+            0% {
+                transform: translateY(105vh) rotate(0deg) scale(0.9);
+                opacity: 0;
+            }
+            15% {
+                opacity: 1;
+            }
+            85% {
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(-15vh) rotate(360deg) scale(1.15);
+                opacity: 0;
+            }
+        }
+
+        /* Main Container */
+        .app-wrapper {
+            position: relative;
+            z-index: 10;
+        }
+
+        /* 3D Gamified Cards */
+        .game-card {
+            background: rgba(255, 255, 255, 0.96);
+            backdrop-filter: blur(12px);
+            border-radius: 22px;
+            box-shadow: 0 10px 0 rgba(45, 52, 54, 0.14), 0 18px 35px rgba(0, 0, 0, 0.15);
+            border: 3px solid #ffffff;
+            transition: transform 0.25s ease;
+        }
+
+        /* 3D Option Buttons */
+        .option-btn {
+            display: flex;
+            align-items: flex-start;
+            text-align: left;
+            width: 100%;
+            padding: 14px 18px;
+            border-radius: 18px;
+            background: #FFFFFF;
+            border: 2.5px solid #DFE6E9;
+            box-shadow: 0 5px 0 #CBD5E1;
+            font-weight: 700;
+            font-size: 1rem;
+            color: #2D3436;
+            cursor: pointer;
+            transition: all 0.18s cubic-bezier(0.34, 1.56, 0.64, 1);
+            position: relative;
+        }
+
+        .option-btn:hover:not(:disabled) {
+            transform: translateY(-2px) scale(1.015);
+            border-color: #8854C0;
+            box-shadow: 0 7px 0 #8854C0;
+            background: #FAF5FF;
+        }
+
+        .option-btn:active:not(:disabled) {
+            transform: translateY(3px);
+            box-shadow: 0 2px 0 #8854C0;
+        }
+
+        .option-btn:disabled {
+            cursor: default;
+        }
+
+        /* Correct State */
+        .option-btn.correct {
+            background: #00D26A !important;
+            border-color: #00A854 !important;
+            box-shadow: 0 5px 0 #008F47 !important;
+            color: #FFFFFF !important;
+            transform: scale(1.01);
+        }
+
+        .option-btn.correct .opt-badge {
+            background: #FFFFFF;
+            color: #00A854;
+        }
+
+        /* Wrong State */
+        .option-btn.wrong {
+            background: #FF4757 !important;
+            border-color: #D63031 !important;
+            box-shadow: 0 5px 0 #B32425 !important;
+            color: #FFFFFF !important;
+            animation: shakeBtn 0.45s cubic-bezier(.36,.07,.19,.97) both;
+        }
+
+        .option-btn.wrong .opt-badge {
+            background: #FFFFFF;
+            color: #D63031;
+        }
+
+        @keyframes shakeBtn {
+            10%, 90% { transform: translate3d(-2px, 0, 0); }
+            20%, 80% { transform: translate3d(4px, 0, 0); }
+            30%, 50%, 70% { transform: translate3d(-6px, 0, 0); }
+            40%, 60% { transform: translate3d(6px, 0, 0); }
+        }
+
+        .opt-badge {
+            min-width: 32px;
+            height: 32px;
+            border-radius: 10px;
+            background: #F1F2F6;
+            color: #6C5CE7;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 900;
+            margin-right: 12px;
+            flex-shrink: 0;
+            transition: all 0.2s;
+        }
+
+        /* 3D Action Buttons */
+        .btn-3d {
+            border-radius: 18px;
+            font-weight: 800;
+            transition: all 0.15s ease;
+            cursor: pointer;
+        }
+        .btn-3d:hover {
+            transform: translateY(-2px) scale(1.03);
+        }
+        .btn-3d:active {
+            transform: translateY(3px);
+        }
+
+        /* Reading Passage Box */
+        .passage-box {
+            background: linear-gradient(135deg, #FFFDF7 0%, #F4F9FF 100%);
+            border: 2.5px dashed #8854C0;
+            border-radius: 18px;
+            padding: 20px;
+            line-height: 1.75;
+            font-size: 1.02rem;
+            color: #1E293B;
+        }
+
+        .blank-pill {
+            display: inline-block;
+            background: #EDE9FE;
+            color: #6D28D9;
+            font-weight: 800;
+            padding: 1px 10px;
+            border-radius: 999px;
+            border: 1.5px solid #C4B5FD;
+            margin: 0 2px;
+            transition: all 0.3s ease;
+        }
+
+        .blank-pill.filled-correct {
+            background: #DCFCE7;
+            color: #15803D;
+            border-color: #22C55E;
+        }
+
+        /* Explanation Box Animation */
+        .explanation-box {
+            animation: slideDownFade 0.38s cubic-bezier(0.16, 1, 0.3, 1);
+            border-radius: 18px;
+            background: #F8FAFC;
+            border: 2.5px solid #E2E8F0;
+        }
+
+        @keyframes slideDownFade {
+            from {
+                opacity: 0;
+                transform: translateY(-10px) scale(0.98);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 10px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(255,255,255,0.3);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #8854C0;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body class="pb-20">
+
+    <!-- Floating Animated SVG Background Patterns -->
+    <div class="floating-bg" id="floatingBg" aria-hidden="true"></div>
+
+    <!-- Sticky Top Score & Progress Bar -->
+    <div class="sticky top-0 z-40 bg-white/90 backdrop-blur-md shadow-md border-b-2 border-purple-200 px-3 py-2.5">
+        <div class="max-w-4xl mx-auto flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+                <span class="bg-purple-600 text-white text-xs sm:text-sm font-extrabold px-3 py-1 rounded-full shadow-sm">
+                    🎯 Lớp 10 - Sample Test 1
+                </span>
+                <button onclick="toggleSound()" id="soundToggleBtn" class="bg-amber-100 hover:bg-amber-200 text-amber-800 text-xs font-bold px-2.5 py-1 rounded-full border border-amber-300 transition cursor-pointer" title="Bật/Tắt âm thanh">
+                    🔊 Âm thanh: BẬT
+                </button>
+            </div>
+
+            <div class="flex items-center gap-3 text-xs sm:text-sm font-extrabold">
+                <span class="text-slate-700">Đã làm: <span id="answeredCount" class="text-purple-700">0</span>/40</span>
+                <span class="text-emerald-600 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200">✅ Đúng: <span id="correctCount">0</span></span>
+                <span class="text-rose-600 bg-rose-50 px-2.5 py-0.5 rounded-full border border-rose-200">❌ Sai: <span id="wrongCount">0</span></span>
+            </div>
+        </div>
+        <!-- Progress Bar -->
+        <div class="max-w-4xl mx-auto mt-2 bg-slate-200 h-2.5 rounded-full overflow-hidden">
+            <div id="progressBar" class="h-full bg-gradient-to-r from-purple-500 via-pink-500 to-emerald-400 transition-all duration-300" style="width: 0%"></div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="app-wrapper max-w-4xl mx-auto px-3 sm:px-5 pt-5">
+
+        <!-- Header Card -->
+        <header class="game-card p-5 sm:p-7 mb-6 text-center relative overflow-hidden">
+            <div class="flex flex-col sm:flex-row items-center justify-between gap-2 border-b-2 border-dashed border-purple-200 pb-3 mb-4">
+                <h2 class="text-xs sm:text-sm font-extrabold text-purple-700 bg-purple-100 px-3 py-1 rounded-full">
+                    👩‍🏫 Giáo viên tạo: Ms Lê Hằng English
+                </h2>
+                <h3 class="text-xs sm:text-sm font-bold text-teal-800 bg-teal-100 px-3 py-1 rounded-full">
+                    📞 Đăng kí học tiếng anh 1-12, IELTS vui lòng liên hệ Ms Lê Hằng, zalo 0584 965 348.
+                </h3>
+            </div>
+
+            <h1 class="text-2xl sm:text-3xl font-black text-transparent bg-clip-text bg-gradient-to-r from-purple-700 via-pink-600 to-amber-500 tracking-tight mb-1">
+                REVISION FOR THE FIRST TERM TEST – GRADE 10
+            </h1>
+            <p class="text-sm sm:text-base font-extrabold text-slate-600 mb-3">
+                School year 2026-2027 • SAMPLE TEST 1 (40 Questions)
+            </p>
+
+            <!-- Collapsible Syllabus Info from Page 1 -->
+            <details class="text-left bg-indigo-50/80 border border-indigo-200 rounded-2xl p-3.5 mb-4 text-xs sm:text-sm text-slate-700">
+                <summary class="font-extrabold text-indigo-800 cursor-pointer select-none flex items-center justify-between">
+                    <span>📋 Xem Đề cương ôn tập Học kỳ 1 (Unit 1 – Unit 5)</span>
+                    <span class="text-xs bg-indigo-200 text-indigo-900 px-2 py-0.5 rounded-lg">Bấm để mở/đóng</span>
+                </summary>
+                <div class="mt-3 grid grid-cols-1 md:grid-cols-2 gap-3 pt-2 border-t border-indigo-200">
+                    <div>
+                        <p><strong>A. Test limitation:</strong> From Unit 1 to Unit 5</p>
+                        <p><strong>B. Test form:</strong> 70% Multiple choice + 30% Writing</p>
+                        <p><strong>C. Content:</strong></p>
+                        <p class="pl-2"><strong>I. Vocabulary:</strong> From Unit 1 to Reading of Unit 5</p>
+                        <p class="pl-2"><strong>II. Grammar:</strong></p>
+                        <ul class="list-disc pl-6 space-y-0.5">
+                            <li>Present simple tense and present continuous tense</li>
+                            <li>Simple future / Be going to / Passive voice</li>
+                            <li>Compound sentences</li>
+                            <li>To infinitives and bare infinitives</li>
+                            <li>The past simple and the past continuous tenses</li>
+                            <li>Gerunds and to-infinitives</li>
+                            <li>Present perfect tense</li>
+                        </ul>
+                    </div>
+                    <div>
+                        <p><strong>D. Types of exercises:</strong></p>
+                        <p class="pl-2"><strong>1. Multiple choice (vocabulary and grammar):</strong> 28 questions</p>
+                        <ul class="list-disc pl-6 space-y-0.5">
+                            <li>Reading: Cloze test (Advertisement, Announcement, Leaflet & Paragraph) + Reading comprehension</li>
+                            <li>Rearrangement: Dialogue, Paragraph & Letter</li>
+                        </ul>
+                        <p class="pl-2 mt-1"><strong>2. Writing (vocabulary and grammar):</strong> 12 questions</p>
+                        <ul class="list-disc pl-6 space-y-0.5">
+                            <li>Word forms</li>
+                            <li>Rewriting sentences using the given word(s)</li>
+                            <li>Reordering words/phrases to make meaningful sentences</li>
+                        </ul>
+                    </div>
+                </div>
+            </details>
+
+            <!-- Mandatory Warning Notice Box -->
+            <div class="bg-gradient-to-r from-amber-100 via-yellow-100 to-rose-100 border-3 border-amber-400 rounded-2xl p-4 sm:p-5 text-left shadow-inner">
+                <div class="font-black text-rose-600 text-base sm:text-lg text-center mb-1.5 tracking-wide">
+                    ⚠️ LỜI NHẮC CỰC KỲ QUAN TRỌNG ⚠️
+                </div>
+                <p class="text-slate-800 font-bold text-sm sm:text-base leading-relaxed text-center">
+                    Chỉ có đọc kỹ giải thích ngay sau mỗi câu, sau đó ghi lại từ vựng/cấu trúc mới vào vở để học thì mới thực sự giỏi lên.<br>
+                    Làm cho xong mà không đọc giải thích hay đọc qua loa không ghi chép thì chỉ tốn thời gian vô ích!<br>
+                    <span class="text-purple-700 font-black">Kéo tới đâu, làm tới đó! *</span>
+                </p>
+            </div>
+        </header>
+
+        <!-- Dynamic Quiz Container -->
+        <main id="quizContainer" class="space-y-7"></main>
+
+        <!-- Bottom Submit & Reset Controls -->
+        <div class="game-card p-6 mt-8 text-center">
+            <h3 class="text-lg sm:text-xl font-black text-slate-800 mb-2">🎉 Hoàn thành bài kiểm tra!</h3>
+            <p class="text-sm text-slate-600 font-semibold mb-5">Kiểm tra lại các câu chưa làm rồi bấm nút <strong>Nộp bài</strong> để xem tổng điểm và lời nhận xét từ Ms Lê Hằng nhé!</p>
+            <div class="flex flex-wrap items-center justify-center gap-4">
+                <button onclick="submitQuiz()" class="btn-3d bg-gradient-to-r from-emerald-500 to-teal-500 text-white px-8 py-4 text-lg shadow-[0_6px_0_#047857]">
+                    🏆 NỘP BÀI & XEM ĐIỂM
+                </button>
+                <button onclick="resetQuiz()" class="btn-3d bg-gradient-to-r from-purple-500 to-indigo-500 text-white px-6 py-4 text-base shadow-[0_6px_0_#4338CA]">
+                    🔄 Làm lại & Xáo trộn đáp án
+                </button>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Result Summary Modal -->
+    <div id="resultModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/70 backdrop-blur-sm p-4">
+        <div class="game-card max-w-lg w-full p-6 sm:p-8 text-center relative animate-[slideDownFade_0.3s_ease]">
+            <button onclick="closeModal()" class="absolute top-4 right-4 w-9 h-9 rounded-full bg-slate-100 hover:bg-rose-100 text-slate-600 hover:text-rose-600 font-black text-lg cursor-pointer">✕</button>
+            <div id="modalEmoji" class="text-6xl mb-3">🏆</div>
+            <h2 class="text-2xl sm:text-3xl font-black text-purple-700 mb-1">KẾT QUẢ BÀI LÀM</h2>
+            <p class="text-xs font-bold text-slate-500 mb-4">SAMPLE TEST 1 – Ms Lê Hằng English</p>
+
+            <div class="bg-gradient-to-br from-purple-50 to-amber-50 border-2 border-purple-200 rounded-2xl p-4 mb-4">
+                <div class="text-4xl sm:text-5xl font-black text-emerald-600 mb-1">
+                    <span id="modalScore">0</span> / 40
+                </div>
+                <div class="text-sm font-extrabold text-slate-600">
+                    Tỷ lệ chính xác: <span id="modalPercent" class="text-purple-700">0%</span> • Điểm thang 10: <span id="modalScale10" class="text-rose-600">0.0</span>
+                </div>
+                <p id="modalUnansweredNote" class="text-xs font-bold text-amber-700 mt-2 hidden"></p>
+            </div>
+
+            <div class="bg-amber-50 border-2 border-amber-300 rounded-2xl p-4 mb-6">
+                <p class="text-xs font-black text-amber-800 uppercase tracking-wider mb-1">💌 Lời nhắn từ Ms Lê Hằng:</p>
+                <p id="modalFeedback" class="text-base sm:text-lg font-extrabold text-slate-800 leading-relaxed"></p>
+            </div>
+
+            <div class="flex flex-wrap justify-center gap-3">
+                <button onclick="closeModal()" class="btn-3d bg-teal-500 text-white px-6 py-3 shadow-[0_5px_0_#0F766E]">
+                    📖 Xem lại giải thích từng câu
+                </button>
+                <button onclick="resetQuiz(); closeModal();" class="btn-3d bg-purple-600 text-white px-6 py-3 shadow-[0_5px_0_#4C1D95]">
+                    🔄 Làm lại từ đầu
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==========================================
+        // 1. WEB AUDIO API SOUND EFFECTS (NO EXTERNAL URLS)
+        // ==========================================
+        let soundEnabled = true;
+        let audioCtx = null;
+
+        function getAudioContext() {
+            if (!audioCtx) {
+                const AudioContext = window.AudioContext || window.webkitAudioContext;
+                audioCtx = new AudioContext();
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+            return audioCtx;
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            const btn = document.getElementById('soundToggleBtn');
+            btn.textContent = soundEnabled ? '🔊 Âm thanh: BẬT' : '🔇 Âm thanh: TẮT';
+        }
+
+        // Play cheerful "Ding / Chime" on correct answer
+        function playCorrectSound() {
+            if (!soundEnabled) return;
+            try {
+                const ctx = getAudioContext();
+                const now = ctx.currentTime;
+
+                const notes = [523.25, 659.25, 783.99, 1046.50]; // C5, E5, G5, C6
+                notes.forEach((freq, idx) => {
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(freq, now + idx * 0.07);
+
+                    gain.gain.setValueAtTime(0.001, now + idx * 0.07);
+                    gain.gain.exponentialRampToValueAtTime(0.22, now + idx * 0.07 + 0.02);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.07 + 0.45);
+
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.start(now + idx * 0.07);
+                    osc.stop(now + idx * 0.07 + 0.46);
+                });
+            } catch (e) {
+                console.warn('Audio error:', e);
+            }
+        }
+
+        // Play playful "Téo teo tèo / Oh no" descending tone on wrong answer
+        function playWrongSound() {
+            if (!soundEnabled) return;
+            try {
+                const ctx = getAudioContext();
+                const now = ctx.currentTime;
+
+                const notes = [349.23, 329.63, 311.13, 261.63]; // F4 -> E4 -> Eb4 -> C4 ("Téo teo tèo")
+                notes.forEach((freq, idx) => {
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(freq, now + idx * 0.14);
+                    if (idx === 3) {
+                        osc.frequency.linearRampToValueAtTime(220, now + idx * 0.14 + 0.35);
+                    }
+
+                    gain.gain.setValueAtTime(0.001, now + idx * 0.14);
+                    gain.gain.exponentialRampToValueAtTime(0.25, now + idx * 0.14 + 0.02);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.14 + (idx === 3 ? 0.42 : 0.14));
+
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.start(now + idx * 0.14);
+                    osc.stop(now + idx * 0.14 + (idx === 3 ? 0.44 : 0.15));
+                });
+            } catch (e) {
+                console.warn('Audio error:', e);
+            }
+        }
+
+        // Fire Confetti
+        function triggerConfetti() {
+            if (typeof confetti === 'function') {
+                confetti({
+                    particleCount: 55,
+                    spread: 65,
+                    origin: { y: 0.7 },
+                    colors: ['#00D26A', '#FDCB6E', '#8854C0', '#FF9FF3', '#54A0FF']
+                });
+            }
+        }
+
+        // ==========================================
+        // 2. FLOATING SVG BACKGROUND GENERATOR
+        // ==========================================
+        function initFloatingBackground() {
+            const container = document.getElementById('floatingBg');
+            const svgs = [
+                // Star
+                `<svg width="38" height="38" viewBox="0 0 24 24" fill="#FFF200"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>`,
+                // Flower
+                `<svg width="40" height="40" viewBox="0 0 24 24" fill="#FF9FF3"><circle cx="12" cy="12" r="3" fill="#FDCB6E"/><circle cx="12" cy="6" r="3.5"/><circle cx="12" cy="18" r="3.5"/><circle cx="6" cy="12" r="3.5"/><circle cx="18" cy="12" r="3.5"/></svg>`,
+                // Cloud
+                `<svg width="52" height="36" viewBox="0 0 24 24" fill="#FFFFFF"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg>`,
+                // Cute Cat Silhouette
+                `<svg width="42" height="42" viewBox="0 0 24 24" fill="#FFEAA7"><path d="M12 5c-1.5 0-2.9.4-4.1 1.1L5 3v6.2C4.4 10.3 4 11.6 4 13c0 4.4 3.6 8 8 8s8-3.6 8-8c0-1.4-.4-2.7-1-3.8V3l-2.9 3.1C14.9 5.4 13.5 5 12 5zm-3 7a1.2 1.2 0 1 1 0 2.4A1.2 1.2 0 0 1 9 12zm6 0a1.2 1.2 0 1 1 0 2.4 1.2 1.2 0 0 1 0-2.4zm-3 3.5c.8 0 1.5.4 1.5 1s-.7 1-1.5 1-1.5-.4-1.5-1 .7-1 1.5-1z"/></svg>`,
+                // Strawberry / Fruit
+                `<svg width="36" height="36" viewBox="0 0 24 24" fill="#FF6B6B"><path d="M12 22c4-2 7-6.5 7-11 0-3-2.5-5-5.5-5-.6 0-1.1.1-1.5.3-.4-.2-.9-.3-1.5-.3C7.5 6 5 8 5 11c0 4.5 3 9 7 11z"/><path d="M12 6c0-2 1.5-3.5 3.5-3.5M12 6c0-2-1.5-3.5-3.5-3.5" stroke="#1DD1A1" stroke-width="2" fill="none"/></svg>`
+            ];
+
+            for (let i = 0; i < 20; i++) {
+                const el = document.createElement('div');
+                el.className = 'floating-item';
+                el.innerHTML = svgs[i % svgs.length];
+                el.style.left = `${Math.random() * 96}%`;
+                el.style.animationDuration = `${12 + Math.random() * 14}s`;
+                el.style.animationDelay = `-${Math.random() * 20}s`;
+                container.appendChild(el);
+            }
+        }
+
+        // ==========================================
+        // 3. COMPLETE 40-QUESTION DATASET (100% INTACT)
+        // ==========================================
+        const quizSections = [
+            {
+                sectionTitle: "I. MULTIPLE CHOICE (28 Questions)",
+                sectionSubtitle: "Read the following advertisement and mark the letter A, B, C or D on your answer sheet to indicate the correct option that best fits each of the numbered blanks from 1 to 6.",
+                passageTitle: "VOLUNTEERS NEEDED IN MAI CHÂU – HÒA BÌNH",
+                passageHTML: `
+                    <p class="mb-2">V.E.O would like to connect people <span class="blank-pill" id="blank-1">(1) __________</span> want to <span class="blank-pill" id="blank-2">(2) __________</span> a helping hand in volunteering for education in a mountainous area. We are focusing on informal education for local communities, especially for the poor and the disadvantaged people in <span class="blank-pill" id="blank-3">(3) __________</span> areas. We need help from both local and international volunteers to train local people new skills and approaches <span class="blank-pill" id="blank-4">(4) __________</span> daily tasks. We also provide English classes and cultural activities for children.</p>
+                    <p class="mb-2">This is a great way to get involved in <span class="blank-pill" id="blank-5">(5) __________</span> while traveling. International volunteers will have opportunities to learn more about Việt Nam and visit Việt Nam's beautiful places.</p>
+                    <p class="mb-1"><strong>Time length:</strong> one week (all year round).</p>
+                    <p class="mb-1"><strong>Min Age:</strong> 15+</p>
+                    <p class="mb-1"><strong>Price includes:</strong> accommodation, transportation (to / from accommodation and project site), meals, Vietnamese language lessons, 24 – hour emergency assistance, airport pick up, participation certificate.</p>
+                    <p class="mb-1"><strong>Price excludes:</strong> Việt Nam visa cost, <span class="blank-pill" id="blank-6">(6) __________</span>, travel to/from home and Hà Nội.</p>
+                    <p class="mb-1"><strong>Extras:</strong> umbrella, sun cream, T – shirt.</p>
+                    <p class="mb-1"><strong>For more information, please contact:</strong></p>
+                    <p class="mb-1"><strong>Phone:</strong> 0705.081.088</p>
+                    <p class="mb-2"><strong>Email:</strong> info@volunteerforeducation.org</p>
+                    <p class="text-right italic font-bold text-slate-600 text-sm">[Adapted from English Discovery Workbook 11]</p>
+                `,
+                questions: [
+                    {
+                        id: 1,
+                        blankId: "blank-1",
+                        prompt: "Question 1: Chọn đáp án đúng cho chỗ trống (1):",
+                        options: [
+                            { text: "who", isCorrect: true },
+                            { text: "which", isCorrect: false },
+                            { text: "whom", isCorrect: false },
+                            { text: "where", isCorrect: false }
+                        ],
+                        explanation: `
+                            <p><strong>1. Dịch câu hỏi:</strong> "V.E.O muốn kết nối những người <u>mà</u> muốn chung tay giúp đỡ hoạt động tình nguyện vì giáo dục ở vùng núi."</p>
+                            <p><strong>2. Phân tích & dịch nghĩa 4 đáp án:</strong></p>
+                            <ul class="list-disc pl-5 space-y-1">
+                                <li><strong>who</strong> (đại từ quan hệ): người mà (thay thế cho danh từ chỉ người, làm chủ ngữ).</li>
+                                <li><strong>which</strong> (đại từ quan hệ): cái mà (thay thế cho danh từ chỉ vật).</li>
+                                <li><strong>whom</strong> (đại từ quan hệ): người mà (thay thế cho danh từ chỉ người, nhưng chỉ làm tân ngữ).</li>
+                                <li><strong>where</strong> (trạng từ quan hệ): nơi mà (thay thế cho danh từ chỉ nơi chốn).</li>
+                            </ul>
+                            <p><strong>3. Tại sao đáp án "who" đúng?</strong> Trước chỗ trống là danh từ chỉ người <em>"people"</em>, ngay sau chỗ trống là động từ <em>"want"</em> nên cần một đại từ quan hệ chỉ người đóng vai trò làm chủ ngữ → dùng <strong>who</strong>.</p>
+                            <p><strong>4. Tại sao 3 đáp án còn lại sai?</strong> <em>which</em> chỉ dùng cho vật; <em>whom</em> phải đứng trước một mệnh đề (S + V) chứ không đứng ngay trước động từ chia thì; <em>where</em> dùng để chỉ địa điểm.</p>
+                        `
+                    },
+                    {
+                        id: 2,
+                        blankId: "blank-2",
+                        prompt: "Question 2: Chọn đáp án đúng cho chỗ trống (2):",
+                        options: [
+                            { text: "make", isCorrect: false },
+                            { text: "take", isCorrect: false },
+                            { text: "do", isCorrect: false },
+                            { text: "give", isCorrect: true }
+                        ],
+                        explanation: `
+                            <p><strong>1. Dịch câu hỏi:</strong> "...những người muốn <u>chung tay giúp đỡ</u> trong hoạt động tình nguyện vì giáo dục ở một khu vực miền núi."</p>
+                            <p><strong>2. Phân tích & dịch nghĩa 4 đáp án:</strong></p>
+                            <ul class="list-disc pl-5 space-y-1">
+                                <li><strong>make</strong> (v): làm ra, chế tạo.</li>
+                                <li><strong>take</strong> (v): cầm, nắm, lấy.</li>
+                                <li><strong>do</strong> (v): làm, thực hiện.</li>
+                                <li><strong>give</strong> (v): đưa, trao, cho.</li>
+                            </ul>
+                            <p><strong>3. Tại sao đáp án "give" đúng?</strong> Ta có cụm từ cố định (collocation): <strong>give a helping hand</strong> = giúp một tay, chung tay giúp đỡ.</p>
+                            <p><strong>4. Tại sao 3 đáp án còn lại sai?</strong> Các động từ <em>make, take, do</em> không kết hợp với cụm <em>"a helping hand"</em> trong tiếng Anh.</p>
+                        `
+                    },
+                    {
+                        id: 3,
+                        blankId: "blank-3",
+                        prompt: "Question 3: Chọn đáp án đúng cho chỗ trống (3):",
+                        options: [
+                            { text: "remote", isCorrect: true },
+                            { text: "remoted", isCorrect: false },
+                            { text: "remoting", isCorrect: false },
+                            { text: "remotes", isCorrect: false }
+                        ],
+                        explanation: `
+                            <p><strong>1. Dịch câu hỏi:</strong> "Chúng tôi tập trung vào giáo dục không chính quy cho cộng đồng địa phương, đặc biệt là người nghèo và người có hoàn cảnh khó khăn ở các vùng <u>sâu vùng xa</u>."</p>
+                            <p><strong>2. Phân tích & dịch nghĩa 4 đáp án:</strong></p>
+                            <ul class="list-disc pl-5 space-y-1">
+                                <li><strong>remote</strong> (adj - tính từ): xa xôi, hẻo lánh.</li>
+                                <li><strong>remoted</strong>: dạng chia sai ngữ pháp (không có động từ dạng này ở đây).</li>
+                                <li><strong>remoting</strong>: dạng V-ing không phù hợp.</li>
+                                <li><strong>remotes</strong> (n số nhiều): các điều khiển từ xa.</li>
+                            </ul>
+                            <p><strong>3. Tại sao đáp án "remote" đúng?</strong> Trước danh từ <em>"areas"</em> (các khu vực) ta cần một tính từ bổ nghĩa. Cụm từ quen thuộc trong Unit 4 (For a better community): <strong>remote areas</strong> = vùng sâu vùng xa.</p>
+                            <p><strong>4. Tại sao 3 đáp án còn lại sai?</strong> <em>remoted</em> và <em>remoting</em> sai cấu tạo từ; <em>remotes</em> là danh từ số nhiều không đứng bổ nghĩa trước danh từ <em>areas</em>.</p>
+                        `
+                    },
+                    {
+                        id: 4,
+                        blankId: "blank-4",
+                        prompt: "Question 4: Chọn đáp án đúng cho chỗ trống (4):",
+                        options: [
+                            { text: "by", isCorrect: false },
+                            { text: "with", isCorrect: false },
+                            { text: "through", isCorrect: true },
+                            { text: "at", isCorrect: false }
+                        ],
+                        explanation: `
+                            <p><strong>1. Dịch câu hỏi:</strong> "Chúng tôi cần sự giúp đỡ từ cả tình nguyện viên địa phương và quốc tế để đào tạo cho người dân địa phương các kỹ năng và phương pháp tiếp cận mới <u>thông qua</u> các công việc hàng ngày."</p>
+                            <p><strong>2. Phân tích & dịch nghĩa 4 đáp án:</strong></p>
+                            <ul class="list-disc pl-5 space-y-1">
+                                <li><strong>by</strong> (prep): bằng cách (thường cộng V-ing hoặc phương tiện).</li>
+                                <li><strong>with</strong> (prep): với, cùng với.</li>
+                                <li><strong>through</strong> (prep): thông qua, xuyên qua (chỉ phương thức, quá trình thực hiện).</li>
+                                <li><strong>at</strong> (prep): tại, ở.</li>
+                            </ul>
+                            <p><strong>3. Tại sao đáp án "through" đúng?</strong> Về mặt ngữ nghĩa của câu: việc đào tạo kỹ năng mới và cách tiếp cận mới được thực hiện <em>thông qua (through)</em> các công việc hàng ngày (<em>daily tasks</em>) giúp người dân thực hành trực tiếp.</p>
+                            <p><strong>4. Tại sao 3 đáp án còn lại sai?</strong> <em>by</em> không đi kèm danh từ chỉ quá trình như <em>daily tasks</em> ở ngữ cảnh này; <em>with</em> mang nghĩa đồng hành/công cụ chưa sát nghĩa bằng "thông qua"; <em>at</em> chỉ địa điểm/thời điểm.</p>
+                        `
+                    },
+                    {
+                        id: 5,
+                        blankId: "blank-5",
+                        prompt: "Question 5: Chọn đáp án đúng cho chỗ trống (5):",
+                        options: [
+                            { text: "volunteers", isCorrect: false },
+                            { text: "volunteering", isCorrect: true },
+                            { text: "voluntary", isCorrect: false },
+                            { text: "volunteered", isCorrect: false }
+                        ],
+                        explanation: `
+                            <p><strong>1. Dịch câu hỏi:</strong> "Đây là một cách tuyệt vời để tham gia vào <u>hoạt động tình nguyện</u> trong khi đi du lịch."</p>
+                            <p><strong>2. Phân tích & dịch nghĩa 4 đáp án:</strong></p>
+                            <ul class="list-disc pl-5 space-y-1">
+                                <li><strong>volunteers</strong> (n số nhiều): những người tình nguyện viên.</li>
+                                <li><strong>volunteering</strong> (n / gerund - danh động từ): hoạt động tình nguyện, việc làm tình nguyện.</li>
+                                <li><strong>voluntary</strong> (adj): tự nguyện, tình nguyện.</li>
+                                <li><strong>volunteered</strong> (V-ed): đã tình nguyện.</li>
+                            </ul>
+                            <p><strong>3. Tại sao đáp án "volunteering" đúng?</strong> Sau giới từ <em>"in"</em> trong cụm <strong>get involved in + N/V-ing</strong> (tham gia vào việc gì), ta cần một danh từ chỉ hoạt động là <strong>volunteering</strong>.</p>
+                            <p><strong>4. Tại sao 3 đáp án còn lại sai?</strong> <em>volunteers</em> chỉ người (tham gia vào hoạt động chứ không phải tham gia vào người); <em>voluntary</em> là tính từ không đứng độc lập sau giới từ; <em>volunteered</em> là động từ thì quá khứ.</p>
+                        `
+                    },
+                    {
+                        id: 6,
+                        blankId: "blank-6",
+                        prompt: "Question 6: Chọn đáp án đúng cho chỗ trống (6):",
+                        options: [
+                            { text: "insurance medical international", isCorrect: false },
+                            { text: "medical international insurance", isCorrect: false },
+                            { text: "international insurance medical", isCorrect: false },
+                            { text: "international medical insurance", isCorrect: true }
+                        ],
+                        explanation: `
+                            <p><strong>1. Dịch câu hỏi:</strong> "Chi phí không bao gồm: lệ phí thị thực Việt Nam, <u>bảo hiểm y tế quốc tế</u>, vé đi lại từ nhà đến Hà Nội và ngược lại."</p>
+                            <p><strong>2. Phân tích & dịch nghĩa 4 đáp án:</strong></p>
+                            <ul class="list-disc pl-5 space-y-1">
+                                <li><strong>insurance medical international</strong>: sai trật tự từ (danh từ chính <em>insurance</em> bị đẩy lên đầu).</li>
+                                <li><strong>medical international insurance</strong>: sai trật tự tính từ (tính từ chỉ mục đích/loại <em>medical</em> phải đứng sát danh từ hơn tính từ chỉ phạm vi/nguồn gốc <em>international</em>).</li>
+                                <li><strong>international insurance medical</strong>: sai trật tự từ (tính từ <em>medical</em> đứng sau danh từ).</li>
+                                <li><strong>international medical insurance</strong>: cụm danh từ chuẩn xác nghĩa là "bảo hiểm y tế quốc tế".</li>
+                            </ul>
+                            <p><strong>3. Tại sao đáp án "international medical insurance" đúng?</strong> Theo quy tắc trật tự tính từ trong cụm danh từ (OSASCOMP): Danh từ chính <em>insurance</em> (bảo hiểm) đứng cuối cùng; <em>medical</em> (thuộc về y tế - Purpose/Type) đứng ngay trước danh từ chính tạo thành cụm <em>medical insurance</em>; <em>international</em> (quốc tế - Origin/Scope) đứng trước bổ nghĩa cho cả cụm đó.</p>
+                            <p><strong>4. Tại sao 3 đáp án còn lại sai?</strong> Đều sắp xếp sai vị trí giữa danh từ chính <em>insurance</em> và hai tính từ <em>international, medical</em>.</p>
+                        `
+                    }
+                ]
+            },
+            {
+                sectionTitle: "Reading Passage 2 (Questions 7 - 12)",
+                sectionSubtitle: "Read the following leaflet and mark the letter A, B, C or D on your answer sheet to indicate the option that best fits each of the numbered blanks.",
+                passageTitle: "CHARITY & VOLUNTEERING LEAFLET",
+                passageHTML: `
+                    <p class="mb-2">Helping others is a meaningful and rewarding activity. By doing so, you can acquire new skills, broaden your experience, and even enjoy yourself. You can offer support to individuals, protect animals, or contribute to environmental conservation. It can also give you a strong sense of satisfaction. So, <span class="blank-pill" id="blank-7">(7) __________</span> can you contribute?</p>
+                    <p class="mb-3">Charities are <span class="blank-pill" id="blank-8">(8) __________</span> organisations that provide assistance to those in need, such as UNICEF or the World Wildlife Fund. You can support charities by volunteering your time, making financial contributions, or donating personal belongings. You may also choose to help people or places within your own community.</p>
+                    <p class="font-extrabold text-purple-800 mb-1">Volunteering</p>
+                    <p class="mb-1">Volunteering involves dedicating your time and effort to assist <span class="blank-pill" id="blank-9">(9) __________</span> without expecting payment. <strong>Examples include:</strong></p>
+                    <ul class="list-disc pl-6 mb-3 space-y-1">
+                        <li>visiting elderly people to offer companionship or practical assistance</li>
+                        <li>walking dogs and <span class="blank-pill" id="blank-10">(10) __________</span> animals in a shelter</li>
+                        <li>participating in environmental clean – up projects, such as removing litter from public parks</li>
+                    </ul>
+                    <p class="font-extrabold text-purple-800 mb-1">Fundraising</p>
+                    <p class="mb-1">Fundraising refers to collecting money to support a cause or project.</p>
+                    <p class="font-bold mb-1">Examples include:</p>
+                    <ul class="list-disc pl-6 mb-3 space-y-1">
+                        <li>baking cakes or biscuits to sell at community events</li>
+                        <li>organising a <span class="blank-pill" id="blank-11">(11) __________</span> activity, for instance, receiving pledges from family and friends if you complete a long – distance walk</li>
+                    </ul>
+                    <p class="font-extrabold text-purple-800 mb-1">Interesting facts</p>
+                    <ul class="list-disc pl-6 mb-2 space-y-1">
+                        <li>5 September is recognised as the International Day of Charity</li>
+                        <li>The world record for the highest <span class="blank-pill" id="blank-12">(12) __________</span> of volunteer hours is 77,019!</li>
+                        <li>The largest sponsored walk took place in the Philippines, with over 175,000 participants</li>
+                    </ul>
+                    <p class="mb-2">So, how will you choose to make a difference?</p>
+                    <p class="text-right italic font-bold text-slate-600 text-sm">[Adapted from https://learnenglishkids.britishcouncil.org/]</p>
+                `,
+                questions: [
+                    {
+                        id: 7,
+                        blankId: "blank-7",
+                        prompt: "Question 7: Chọn đáp án đúng cho chỗ trống (7):",
+                        options: [
+                            { text: "what's more", isCorrect: false },
+                            { text: "for what reason", isCorrect: false },
+                            { text: "in what ways", isCorrect: true },
+                            { text: "what is better", isCorrect: false }
+                        ],
+                        explanation: `
+                            <p><strong>1. Dịch câu hỏi:</strong> "Vậy, bạn có thể đóng góp <u>bằng những cách nào</u>?"</p>
+                            <p><strong>2. Phân tích & dịch nghĩa 4 đáp án:</strong></p>
+                            <ul class="list-disc pl-5 space-y-1">
+                                <li><strong>what's more</strong> (cụm từ nối): hơn nữa, thêm vào đó.</li>
+                                <li><strong>for what reason</strong>: vì lý do gì.</li>
+                                <li><strong>in what ways</strong>: bằng những cách thức nào.</li>
+                                <li><strong>what is better</strong>: điều gì tốt hơn.</li>
+                            </ul>
+                            <p><strong>3. Tại sao đáp án "in what ways" đúng?</strong> Đoạn ngay phía sau liệt kê hàng loạt cách thức đóng góp cho tổ chức từ thiện như: <em>volunteering your time, making financial contributions, or donating personal belongings</em>. Do đó câu hỏi dẫn nhập phải hỏi về cách thức: <strong>in what ways</strong>.</p>
+                            <p><strong>4. Tại sao 3 đáp án còn lại sai?</strong> <em>what's more</em> là từ nối không dùng để đặt câu hỏi trực tiếp như vậy; <em>for what reason</em> hỏi lý do (mà lý do đã nêu ở các câu trước); <em>what is better</em> không hợp cấu trúc với <em>can you contribute</em>.</p>
+                        `
+                    },
+                    {
+                        id: 8,
+                        blankId: "blank-8",
+                        prompt: "Question 8: Chọn đáp án đúng cho chỗ trống (8):",
+                        options: [
+                            { text: "private", isCorrect: false },
+                            { text: "government", isCorrect: false },
+                            { text: "profitable", isCorrect: false },
+                            { text: "non – profit", isCorrect: true }
+                        ],
+                        explanation: `
+                            <p><strong>1. Dịch câu hỏi:</strong> "Các tổ chức từ thiện là những tổ chức <u>phi lợi nhuận</u> cung cấp sự hỗ trợ cho những người gặp khó khăn, chẳng hạn như UNICEF hoặc Quỹ Động vật Hoang dã Thế giới."</p>
+                            <p><strong>2. Phân tích & dịch nghĩa 4 đáp án:</strong></p>
+                            <ul class="list-disc pl-5 space-y-1">
+                                <li><strong>private</strong> (adj): tư nhân, riêng tư.</li>
+                                <li><strong>government</strong> (n/adj): chính phủ, thuộc nhà nước.</li>
+                                <li><strong>profitable</strong> (adj): có lợi nhuận, sinh lời.</li>
+                                <li><strong>non – profit</strong> (adj): phi lợi nhuận (hoạt động không vì mục đích kiếm lời).</li>
+                            </ul>
+                            <p><strong>3. Tại sao đáp án "non – profit" đúng?</strong> Định nghĩa chuẩn của tổ chức từ thiện (<em>Charities</em>) như UNICEF hay WWF là các tổ chức <strong>non-profit</strong> (phi lợi nhuận).</p>
+                            <p><strong>4. Tại sao 3 đáp án còn lại sai?</strong> Tổ chức từ thiện không hoạt động vì mục tiêu kiếm lời (<em>profitable</em>), cũng không giới hạn là tổ chức <em>private</em> hay <em>government</em>.</p>
+                        `
+                    },
+                    {
+                        id: 9,
+                        blankId: "blank-9",
+                        prompt: "Question 9: Chọn đáp án đúng cho chỗ trống (9):",
+                        options: [
+                            { text: "others", isCorrect: true },
+                            { text: "the other", isCorrect: false },
+                            { text: "the others", isCorrect: false },
+                            { text: "another", isCorrect: false }
+                        ],
+                        explanation: `
+                            <p><strong>1. Dịch câu hỏi:</strong> "Hoạt động tình nguyện bao gồm việc cống hiến thời gian và công sức của bạn để giúp đỡ <u>những người khác</u> mà không mong đợi được trả công."</p>
+                            <p><strong>2. Phân tích & dịch nghĩa 4 đáp án:</strong></p>
+                            <ul class="list-disc pl-5 space-y-1">
+                                <li><strong>others</strong> (đại từ): những người khác, những cái khác (nói chung chung, không xác định).</li>
+                                <li><strong>the other</strong>: cái/người còn lại (trong bộ 2 vật/người).</li>
+                                <li><strong>the others</strong>: những người/cái còn lại (trong một nhóm đã xác định cụ thể).</li>
+                                <li><strong>another</strong>: một người/cái khác (số ít).</li>
+                            </ul>
+                            <p><strong>3. Tại sao đáp án "others" đúng?</strong> Sau động từ <em>"assist"</em> (giúp đỡ) cần một đại từ mang nghĩa "những người khác nói chung" → dùng <strong>others</strong> (= other people).</p>
+                            <p><strong>4. Tại sao 3 đáp án còn lại sai?</strong> Không có nhóm người giới hạn cụ thể nào được nhắc trước đó nên loại <em>the other</em> và <em>the others</em>; <em>another</em> chỉ đi với số ít.</p>
+                        `
+                    },
+                    {
+                        id: 10,
+                        blankId: "blank-10",
+                        prompt: "Question 10: Chọn đáp án đúng cho chỗ trống (10):",
+                        options: [
+                            { text: "caring about", isCorrect: false },
+                            { text: "be careful of", isCorrect: false },
+                            { text: "caring for", isCorrect: true },
+                            { text: "in care of", isCorrect: false }
+                        ],
+                        explanation: `
+                            <p><strong>1. Dịch câu hỏi:</strong> "• dắt chó đi dạo và <u>chăm sóc</u> động vật trong trại cứu hộ"</p>
+                            <p><strong>2. Phân tích & dịch nghĩa 4 đáp án:</strong></p>
+                            <ul class="list-disc pl-5 space-y-1">
+                                <li><strong>caring about</strong>: quan tâm, lo lắng về điều gì.</li>
+                                <li><strong>be careful of</strong>: cẩn thận với cái gì (động từ nguyên mẫu, sai cấu trúc song song).</li>
+                                <li><strong>caring for</strong>: chăm sóc, nuôi dưỡng (= looking after).</li>
+                                <li><strong>in care of</strong>: nhờ chuyển cho (thường viết tắt c/o trên thư từ).</li>
+                            </ul>
+                            <p><strong>3. Tại sao đáp án "caring for" đúng?</strong> Liên từ <em>"and"</em> nối hai cụm danh động từ song song: <em>walking dogs</em> (V-ing) and <strong>caring for</strong> animals (V-ing + cụm động từ mang nghĩa chăm sóc).</p>
+                            <p><strong>4. Tại sao 3 đáp án còn lại sai?</strong> <em>caring about</em> chỉ sự quan tâm cảm xúc chứ không phải trực tiếp chăm sóc ăn uống/sức khỏe; <em>be careful of</em> sai dạng V-ing và sai nghĩa; <em>in care of</em> không hợp ngữ pháp và ngữ nghĩa.</p>
+                        `
+                    },
+                    {
+                        id: 11,
+                        blankId: "blank-11",
+                        prompt: "Question 11: Chọn đáp án đúng cho chỗ trống (11):",
+                        options: [
+                            { text: "supporting", isCorrect: false },
+                            { text: "sponsored", isCorrect: true },
+                            { text: "charitable", isCorrect: false },
+                            { text: "community", isCorrect: false }
+                        ],
+                        explanation: `
+                            <p><strong>1. Dịch câu hỏi:</strong> "• tổ chức một hoạt động <u>được tài trợ / gây quỹ theo cam kết</u>, ví dụ như nhận tiền cam kết ủng hộ từ gia đình và bạn bè nếu bạn hoàn thành một cuộc đi bộ đường dài"</p>
+                            <p><strong>2. Phân tích & dịch nghĩa 4 đáp án:</strong></p>
+                            <ul class="list-disc pl-5 space-y-1">
+                                <li><strong>supporting</strong> (adj/V-ing): ủng hộ, hỗ trợ.</li>
+                                <li><strong>sponsored</strong> (adj): được tài trợ (chỉ các sự kiện mà người tham gia xin tiền ủng hộ từ người khác để làm từ thiện).</li>
+                                <li><strong>charitable</strong> (adj): thuộc về từ thiện, nhân đức.</li>
+                                <li><strong>community</strong> (n/adj): cộng đồng.</li>
+                            </ul>
+                            <p><strong>3. Tại sao đáp án "sponsored" đúng?</strong> Dựa vào ngữ cảnh ngay phía sau: <em>"receiving pledges from family and friends if you complete a long-distance walk"</em> và ở mục Interesting facts bên dưới cũng nhắc lại cụm <em>"The largest sponsored walk"</em> → hoạt động đi bộ được tài trợ gây quỹ gọi là <strong>sponsored activity</strong>.</p>
+                            <p><strong>4. Tại sao 3 đáp án còn lại sai?</strong> <em>supporting, charitable, community</em> không diễn tả chính xác hình thức "người thân hứa tài trợ tiền khi hoàn thành thử thách" như từ <em>sponsored</em>.</p>
+                        `
+                    },
+                    {
+                        id: 12,
+                        blankId: "blank-12",
+                        prompt: "Question 12: Chọn đáp án đúng cho chỗ trống (12):",
+                        options: [
+                            { text: "deal", isCorrect: false },
+                            { text: "majority", isCorrect: false },
+                            { text: "variety", isCorrect: false },
+                            { text: "number", isCorrect: true }
+                        ],
+                        explanation: `
+                            <p><strong>1. Dịch câu hỏi:</strong> "• Kỷ lục thế giới về <u>số lượng</u> giờ tình nguyện cao nhất là 77.019 giờ!"</p>
+                            <p><strong>2. Phân tích & dịch nghĩa 4 đáp án:</strong></p>
+                            <ul class="list-disc pl-5 space-y-1">
+                                <li><strong>deal</strong> (n): thỏa thuận; cụm <em>a great deal of + N không đếm được</em> (một lượng lớn).</li>
+                                <li><strong>majority</strong> (n): phần lớn, đa số (<em>the majority of</em>).</li>
+                                <li><strong>variety</strong> (n): sự đa dạng, nhiều loại (<em>a variety of</em>).</li>
+                                <li><strong>number</strong> (n): con số, số lượng (<em>the number of + N đếm được số nhiều</em>).</li>
+                            </ul>
+                            <p><strong>3. Tại sao đáp án "number" đúng?</strong> Sau chỗ trống là <em>"of volunteer hours"</em> (danh từ đếm được số nhiều) và phía sau có con số cụ thể <em>77,019</em> → cấu trúc <strong>the highest number of + N số nhiều</strong> (số lượng cao nhất).</p>
+                            <p><strong>4. Tại sao 3 đáp án còn lại sai?</strong> <em>deal</em> đi với danh từ không đếm được; <em>majority</em> (đa số) không đi với tính từ <em>highest</em>; <em>variety</em> (sự đa dạng) không phù hợp với con số đếm giờ.</p>
+                        `
+                    }
+                ]
+            },
+            {
+                sectionTitle: "Rearrangement: Dialogue, Paragraph & Letter (Questions 13 - 15)",
+                sectionSubtitle: "Mark the letter A, B, C, or D on your answer sheet to indicate the correct arrangement of the sentence to make a meaningful paragraph/letter in each of the following questions.",
+                questions: [
+                    {
+                        id: 13,
+                        prompt: `
+                            <div class="mb-2 font-black text-purple-800">Question 13:</div>
+                            <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 space-y-1.5 text-sm sm:text-base font-semibold text-slate-800">
+                                <p><strong>a. Minh:</strong> It was great! We handed out lunches to families in need and even tutored kids at the orphanage. Want to join our book donation drive this Sunday?</p>
+                                <p><strong>b. Lan:</strong> Sounds meaningful! I'll bring some old books – count me in!</p>
+                                <p><strong>c. Lan:</strong> Hey, I saw you delivering charity meals with the Volunteer Club last weekend. How was it?</p>
+                                <p class="text-right italic text-xs text-slate-500">[Adapted from Global Success 11]</p>
+                            </div>
+                        `,
+                        options: [
+                            { text: "b – a – c", isCorrect: false },
+                            { text: "b – c – a", isCorrect: false },
+                            { text: "c – a – b", isCorrect: true },
+                            { text: "a – c – b", isCorrect: false }
+                        ],
+                        explanation: `
+                            <p><strong>1. Dịch đoạn hội thoại hoàn chỉnh (theo thứ tự c – a – b):</strong></p>
+                            <ul class="list-disc pl-5 space-y-1">
+                                <li><strong>c. Lan:</strong> Này, cuối tuần trước tớ thấy cậu đi phát cơm từ thiện cùng Câu lạc bộ Tình nguyện đấy. Buổi đó thế nào?</li>
+                                <li><strong>a. Minh:</strong> Tuyệt lắm! Bọn tớ đã phát bữa trưa cho các gia đình khó khăn và còn dạy kèm cho các em nhỏ ở trại trẻ mồ côi nữa. Cậu có muốn tham gia đợt quyên góp sách của bọn tớ vào Chủ nhật này không?</li>
+                                <li><strong>b. Lan:</strong> Nghe ý nghĩa đấy! Tớ sẽ mang một ít sách cũ đến – cho tớ tham gia với nhé!</li>
+                            </ul>
+                            <p><strong>2. Phân tích 4 lựa chọn sắp xếp:</strong></p>
+                            <ul class="list-disc pl-5 space-y-1">
+                                <li><strong>b – a – c</strong>: Sai vì câu b trả lời <em>"Sounds meaningful!"</em> không thể mở đầu hội thoại.</li>
+                                <li><strong>b – c – a</strong>: Sai vì Lan chưa hỏi thăm mà đã đồng ý tham gia quyên góp sách.</li>
+                                <li><strong>c – a – b</strong>: ĐÚNG logic mở đầu (câu hỏi thăm c) → trả lời & mời tham gia (a) → nhận lời mời (b).</li>
+                                <li><strong>a – c – b</strong>: Sai vì câu a trả lời <em>"It was great!"</em> trước khi có câu hỏi <em>"How was it?"</em>.</li>
+                            </ul>
+                            <p><strong>3. Mấu chốt chọn c – a – b:</strong> Câu hỏi <em>"How was it?"</em> ở <strong>c</strong> bắt buộc phải được đáp lại bằng <em>"It was great!"</em> ở <strong>a</strong>, sau đó lời mời <em>"Want to join...?"</em> ở <strong>a</strong> được đáp lại bằng <em>"Sounds meaningful! ... count me in!"</em> ở <strong>b</strong>.</p>
+                            <p><strong>4. Loại trừ:</strong> Các phương án A, B, D đều đảo lộn trật tự hỏi – đáp tự nhiên của giao tiếp.</p>
+                        `
+                    },
+                    {
+                        id: 14,
+                        prompt: `
+                            <div class="mb-2 font-black text-purple-800">Question 14:</div>
+                            <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 space-y-1.5 text-sm sm:text-base font-semibold text-slate-800">
+                                <p><strong>a. Ben:</strong> Absolutely! People can participate in charity events, workshops, and online campaigns to raise awareness.</p>
+                                <p><strong>b. Ben:</strong> Yes, I did! It provides school supplies, books, and even scholarships to support their education.</p>
+                                <p><strong>c. Anna:</strong> Have you heard about the Heart to Heart project started by Miss Ý Nhi to help children in remote areas?</p>
+                                <p><strong>d. Anna:</strong> I think I'll join the next volunteering activity so I can help children and make a positive impact.</p>
+                                <p><strong>e. Anna:</strong> That's really inspiring. Do they also organize activities for volunteers to join and help?</p>
+                            </div>
+                        `,
+                        options: [
+                            { text: "d – a – e – b – c", isCorrect: false },
+                            { text: "c – b – e – a – d", isCorrect: true },
+                            { text: "d – b – e – a – c", isCorrect: false },
+                            { text: "c – a – d – b – e", isCorrect: false }
+                        ],
+                        explanation: `
+                            <p><strong>1. Dịch đoạn hội thoại hoàn chỉnh (theo thứ tự c – b – e – a – d):</strong></p>
+                            <ul class="list-disc pl-5 space-y-1">
+                                <li><strong>c. Anna:</strong> Cậu đã nghe nói về dự án "Heart to Heart" do Hoa hậu Ý Nhi khởi xướng để giúp đỡ trẻ em vùng sâu vùng xa chưa?</li>
+                                <li><strong>b. Ben:</strong> Rồi, tớ có nghe! Dự án đó cung cấp đồ dùng học tập, sách vở và cả học bổng để hỗ trợ việc học của các em.</li>
+                                <li><strong>e. Anna:</strong> Thật sự rất truyền cảm hứng. Họ cũng tổ chức các hoạt động để tình nguyện viên tham gia giúp đỡ chứ?</li>
+                                <li><strong>a. Ben:</strong> Chắc chắn rồi! Mọi người có thể tham gia các sự kiện từ thiện, hội thảo và các chiến dịch trực tuyến để nâng cao nhận thức.</li>
+                                <li><strong>d. Anna:</strong> Tớ nghĩ tớ sẽ tham gia hoạt động tình nguyện tiếp theo để có thể giúp đỡ trẻ em và tạo ra tác động tích cực.</li>
+                            </ul>
+                            <p><strong>2. Phân tích 4 lựa chọn sắp xếp:</strong></p>
+                            <ul class="list-disc pl-5 space-y-1">
+                                <li><strong>d – a – e – b – c</strong>: Sai vì câu d mang tính kết luận cuối cuộc trò chuyện lại đứng đầu.</li>
+                                <li><strong>c – b – e – a – d</strong>: ĐÚNG mạch hội thoại từ giới thiệu chủ đề → giải thích → hỏi thêm về tình nguyện viên → trả lời → quyết định tham gia.</li>
+                                <li><strong>d – b – e – a – c</strong>: Sai vị trí mở đầu và kết thúc.</li>
+                                <li><strong>c – a – d – b – e</strong>: Sai vì câu hỏi <em>"Have you heard...?"</em> ở c phải được trả lời bằng <em>"Yes, I did!"</em> ở b chứ không phải <em>"Absolutely!"</em> ở a.</li>
+                            </ul>
+                            <p><strong>3. Mấu chốt chọn c – b – e – a – d:</strong> Câu hỏi thì hiện tại hoàn thành <em>"Have you heard...?"</em> (c) nối với câu trả lời <em>"Yes, I did!"</em> (b); câu hỏi <em>"Do they also organize activities...?"</em> (e) nối với <em>"Absolutely! People can participate..."</em> (a); và chốt lại bằng dự định tham gia của Anna ở (d).</p>
+                            <p><strong>4. Loại trừ:</strong> A và C sai ngay câu mở đầu; D nối sai cặp hỏi – đáp.</p>
+                        `
+                    },
+                    {
+                        id: 15,
+                        prompt: `
+                            <div class="mb-2 font-black text-purple-800">Question 15:</div>
+                            <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 space-y-1.5 text-sm sm:text-base font-semibold text-slate-800">
+                                <p>Dear Sir or Madam,</p>
+                                <p><strong>a.</strong> I saw your advert in the local newspaper last Monday and I would like to volunteer to help.</p>
+                                <p><strong>b.</strong> I am available for an interview on any weekday afternoons or at weekends. If my application is successful, I can start work immediately.</p>
+                                <p><strong>c.</strong> I am writing to apply for a volunteer position at the local food bank.</p>
+                                <p><strong>d.</strong> My summer holiday starts next week, so I will be free all afternoons and ready to help any time if I am chosen.</p>
+                                <p><strong>e.</strong> I am young and energetic, and I am always interested in voluntary activities to help the community.</p>
+                                <p>I look forward to hearing from you.<br>Yours faithfully,<br>Hoang Bao Anh</p>
+                                <p class="text-right italic text-xs text-slate-500">[Adapted from Global Success Workbook 11]</p>
+                            </div>
+                        `,
+                        options: [
+                            { text: "c – e – b – a – d", isCorrect: false },
+                            { text: "c – a – e – d – b", isCorrect: true },
+                            { text: "c – b – a – d – e", isCorrect: false },
+                            { text: "d – c – e – a – b", isCorrect: false }
+                        ],
+                        explanation: `
+                            <p><strong>1. Dịch bức thư xin làm tình nguyện hoàn chỉnh (theo thứ tự c – a – e – d – b):</strong></p>
+                            <ul class="list-disc pl-5 space-y-1">
+                                <li><strong>c.</strong> Tôi viết thư này để ứng tuyển vào vị trí tình nguyện viên tại ngân hàng thực phẩm địa phương.</li>
+                                <li><strong>a.</strong> Tôi đã thấy quảng cáo của quý vị trên tờ báo địa phương vào thứ Hai tuần trước và tôi muốn tình nguyện giúp đỡ.</li>
+                                <li><strong>e.</strong> Tôi là người trẻ trung, năng động và luôn quan tâm đến các hoạt động tình nguyện vì cộng đồng.</li>
+                                <li><strong>d.</strong> Kỳ nghỉ hè của tôi bắt đầu vào tuần tới, vì vậy tôi sẽ rảnh tất cả các buổi chiều và sẵn sàng giúp đỡ bất cứ lúc nào nếu được chọn.</li>
+                                <li><strong>b.</strong> Tôi có thể tham gia phỏng vấn vào bất kỳ buổi chiều các ngày trong tuần hoặc cuối tuần. Nếu đơn ứng tuyển thành công, tôi có thể bắt đầu công việc ngay lập tức.</li>
+                            </ul>
+                            <p><strong>2. Phân tích 4 lựa chọn sắp xếp:</strong></p>
+                            <ul class="list-disc pl-5 space-y-1">
+                                <li><strong>c – e – b – a – d</strong>: Sai vì thông tin thấy quảng cáo (a) bị đẩy xuống cuối thư.</li>
+                                <li><strong>c – a – e – d – b</strong>: ĐÚNG chuẩn bố cục lá thư ứng tuyển (Application letter) trong SGK Tiếng Anh 10: Lý do viết thư & nguồn tin (c – a) → Giới thiệu phẩm chất bản thân (e) → Thời gian rảnh làm việc (d) → Lịch phỏng vấn & kết thư (b).</li>
+                                <li><strong>c – b – a – d – e</strong>: Sai vì lịch phỏng vấn (b) lại đứng trước phần giới thiệu bản thân.</li>
+                                <li><strong>d – c – e – a – b</strong>: Sai vì câu mở đầu chuẩn của thư ứng tuyển phải là <em>"I am writing to apply..."</em> (c).</li>
+                            </ul>
+                            <p><strong>3. Mấu chốt chọn c – a – e – d – b:</strong> Theo mẫu thư xin làm tình nguyện viên Unit 4 Tiếng Anh 10: đoạn 1 nêu mục đích viết thư (c) và biết thông tin qua đâu (a); đoạn 2 nêu phẩm chất phù hợp (e) và thời gian có thể làm việc (d); đoạn 3 nêu thời gian sẵn sàng phỏng vấn (b) trước khi chào kết thư.</p>
+                            <p><strong>4. Loại trừ:</strong> A, C, D phá vỡ cấu trúc 3 đoạn chuẩn của thư trang trọng (formal application letter).</p>
+                        `
+                    }
+                ]
+            },
+            {
+                sectionTitle: "Reading Passage 3: Cloze Test (Questions 16 - 20)",
+                sectionSubtitle: "Read the following passage and mark the letter A, B, C or D on your answer sheet to indicate the option that best fits each of the numbered blanks from 18 to 22.",
+                passageTitle: "THE INTERNET – THE MOST SIGNIFICANT INVENTION",
+                passageHTML: `
+                    <p class="mb-2">Countless inventions have been created throughout history, <span class="blank-pill" id="blank-16">(16) __________</span>. In my view, the most significant invention of all is the Internet.</p>
+                    <p class="mb-2">The Internet is vital because it has revolutionized the way <span class="blank-pill" id="blank-17">(17) __________</span>. For instance, human communication has been dramatically reshaped. Instead of waiting days for letters to arrive, we can now interact with one another instantly through digital platforms. In fact, many individuals spend more time engaging <span class="blank-pill" id="blank-18">(18) __________</span>. If you walk into a modern café today, <span class="blank-pill" id="blank-19">(19) __________</span> or laptops rather than conversing with the person sitting next to them.</p>
+                    <p class="mb-2">Moreover, the Internet has enabled new modes of collaboration that were previously unimaginable. Remote work and international cooperation are now commonplace. By connecting a computer to the Internet, <span class="blank-pill" id="blank-20">(20) __________</span>. This connectivity allows individuals from different corners of the world to collaborate on projects seamlessly, even without meeting in person.</p>
+                    <p>Although the Internet is a relatively recent invention, it has already become indispensable in our daily lives. Without it, modern society would function in an entirely different—and far less efficient—manner.</p>
+                `,
+                questions: [
+                    {
+                        id: 16,
+                        blankId: "blank-16",
+                        prompt: "Question 16: Chọn mệnh đề/cụm từ đúng cho chỗ trống (16):",
+                        options: [
+                            { text: "most of them are important for the progress of modern human society", isCorrect: false },
+                            { text: "which will have a profound impact on people's lives in the years to come", isCorrect: false },
+                            { text: "and many of them have profoundly transformed human life", isCorrect: true },
+                            { text: "with their impacts varying across cultures, technologies, and historical periods", isCorrect: false }
+                        ],
+                        explanation: `
+                            <p><strong>1. Dịch câu hỏi:</strong> "Vô số phát minh đã được tạo ra trong suốt lịch sử, <u>và nhiều phát minh trong số đó đã làm biến đổi sâu sắc cuộc sống của con người</u>."</p>
+                            <p><strong>2. Phân tích & dịch nghĩa 4 đáp án:</strong></p>
+                            <ul class="list-disc pl-5 space-y-1">
+                                <li><strong>most of them are important for the progress of modern human society</strong>: hầu hết chúng đều quan trọng cho sự tiến bộ của xã hội loài người hiện đại (sai lỗi nối 2 mệnh đề độc lập chỉ bằng dấu phẩy - comma splice).</li>
+                                <li><strong>which will have a profound impact on people's lives in the years to come</strong>: điều mà sẽ có tác động sâu sắc tới cuộc sống mọi người trong những năm tới (sai thì tương lai vì đang nói về các phát minh trong lịch sử).</li>
+                                <li><strong>and many of them have profoundly transformed human life</strong>: và nhiều phát minh trong số đó đã biến đổi sâu sắc cuộc sống con người.</li>
+                                <li><strong>with their impacts varying across cultures, technologies, and historical periods</strong>: với tác động của chúng khác nhau qua các nền văn hóa, công nghệ và giai đoạn lịch sử (lạc trọng tâm so với câu sau).</li>
+                            </ul>
+                            <p><strong>3. Tại sao đáp án C đúng?</strong> Trước dấu phẩy là một mệnh đề hoàn chỉnh chia thì hiện tại hoàn thành (<em>"Countless inventions have been created throughout history"</em>), nên sau dấu phẩy cần liên từ kết hợp <strong>and</strong> + mệnh đề chia cùng thì hiện tại hoàn thành <em>"many of them have profoundly transformed human life"</em> để dẫn sang câu tiếp theo nói về phát minh vĩ đại nhất là Internet.</p>
+                            <p><strong>4. Tại sao 3 đáp án còn lại sai?</strong> A mắc lỗi ngữ pháp nối hai mệnh đề độc lập bằng dấu phẩy mà thiếu liên từ; B dùng thì tương lai đơn không hợp ngữ cảnh lịch sử; D diễn đạt rườm rà và lệch mạch ý.</p>
+                        `
+                    },
+                    {
+                        id: 17,
+                        blankId: "blank-17",
+                        prompt: "Question 17: Chọn cụm từ/mệnh đề đúng cho chỗ trống (17):",
+                        options: [
+                            { text: "and living our lives in numerous aspects", isCorrect: false },
+                            { text: "in which information are created, shared, and consumed across societies", isCorrect: false },
+                            { text: "we live in numerous aspects", isCorrect: true },
+                            { text: "which has revolutionized our lives in numerous aspects", isCorrect: false }
+                        ],
+                        explanation: `
+                            <p><strong>1. Dịch câu hỏi:</strong> "Internet rất quan trọng bởi vì nó đã cách mạng hóa cách <u>chúng ta sống ở nhiều khía cạnh</u>."</p>
+                            <p><strong>2. Phân tích & dịch nghĩa 4 đáp án:</strong></p>
+                            <ul class="list-disc pl-5 space-y-1">
+                                <li><strong>and living our lives in numerous aspects</strong>: và sống cuộc sống của chúng ta ở nhiều khía cạnh (sai cấu trúc sau <em>the way</em>).</li>
+                                <li><strong>in which information are created, shared, and consumed across societies</strong>: trong đó thông tin được tạo ra, chia sẻ và tiêu thụ khắp các xã hội (sai ngữ pháp vì <em>information</em> là danh từ không đếm được nên phải chia <em>is</em> chứ không dùng <em>are</em>).</li>
+                                <li><strong>we live in numerous aspects</strong>: chúng ta sống ở nhiều khía cạnh.</li>
+                                <li><strong>which has revolutionized our lives in numerous aspects</strong>: cái mà đã cách mạng hóa cuộc sống của chúng ta... (lặp từ <em>revolutionized</em> ngay trong cùng một câu).</li>
+                            </ul>
+                            <p><strong>3. Tại sao đáp án C đúng?</strong> Cấu trúc mệnh đề quan hệ giản lược: <strong>the way (that / in which) + S + V</strong> = cách mà ai đó làm gì → <em>the way we live in numerous aspects</em>.</p>
+                            <p><strong>4. Tại sao 3 đáp án còn lại sai?</strong> A sai cấu trúc ngữ pháp; B sai hòa hợp chủ vị (<em>information are</em>); D lặp động từ <em>revolutionized</em>.</p>
+                        `
+                    },
+                    {
+                        id: 18,
+                        blankId: "blank-18",
+                        prompt: "Question 18: Chọn cụm từ đúng cho chỗ trống (18):",
+                        options: [
+                            { text: "with others online than they do in face – to – face conversations", isCorrect: true },
+                            { text: "for solitary browsing rather than in outdoor social activities with neighbors", isCorrect: false },
+                            { text: "on their cell phones and laptops instead of talking to each other", isCorrect: false },
+                            { text: "in debates on social networks rather than in local, in – person gatherings", isCorrect: false }
+                        ],
+                        explanation: `
+                            <p><strong>1. Dịch câu hỏi:</strong> "Trên thực tế, nhiều cá nhân dành nhiều thời gian tương tác <u>với người khác trực tuyến hơn là trong các cuộc trò chuyện trực tiếp</u>."</p>
+                            <p><strong>2. Phân tích & dịch nghĩa 4 đáp án:</strong></p>
+                            <ul class="list-disc pl-5 space-y-1">
+                                <li><strong>with others online than they do in face – to – face conversations</strong>: với người khác trực tuyến hơn là họ làm trong các cuộc trò chuyện mặt đối mặt.</li>
+                                <li><strong>for solitary browsing rather than in outdoor social activities with neighbors</strong>: để lướt mạng một mình hơn là trong các hoạt động xã hội ngoài trời với hàng xóm (sai giới từ <em>engage for</em>).</li>
+                                <li><strong>on their cell phones and laptops instead of talking to each other</strong>: trên điện thoại di động và máy tính xách tay của họ thay vì nói chuyện với nhau (sai giới từ <em>engage on</em> và trùng ý với câu ngay sau).</li>
+                                <li><strong>in debates on social networks rather than in local, in – person gatherings</strong>: trong các cuộc tranh luận trên mạng xã hội hơn là các buổi tụ họp trực tiếp (nghĩa quá hẹp, chỉ nói về "tranh luận").</li>
+                            </ul>
+                            <p><strong>3. Tại sao đáp án A đúng?</strong> Trước chỗ trống có cấu trúc <em>"spend more time engaging..."</em>. Động từ <strong>engage with somebody</strong> có nghĩa là "tương tác, giao tiếp với ai", kết hợp hoàn hảo với cấu trúc so sánh hơn <em>more time ... than they do ...</em> và đối lập giữa giao tiếp trực tuyến (<em>online</em>) với giao tiếp trực tiếp (<em>face-to-face conversations</em>).</p>
+                            <p><strong>4. Tại sao 3 đáp án còn lại sai?</strong> B và C dùng sai giới từ đi với <em>engage</em> (không dùng <em>engage for/on</em>); D thu hẹp nghĩa thành <em>debates</em> (tranh luận) không khớp với câu trước đang nói về <em>human communication</em> nói chung.</p>
+                        `
+                    },
+                    {
+                        id: 19,
+                        blankId: "blank-19",
+                        prompt: "Question 19: Chọn mệnh đề đúng cho chỗ trống (19):",
+                        options: [
+                            { text: "people are seen using their devices instead of talking to one another", isCorrect: false },
+                            { text: "you are likely to see most people immersed in their smartphones", isCorrect: true },
+                            { text: "the staff will politely ask you to turn off your electronic devices", isCorrect: false },
+                            { text: "you could catch nearly everyone staring at their handsets", isCorrect: false }
+                        ],
+                        explanation: `
+                            <p><strong>1. Dịch câu hỏi:</strong> "Nếu hôm nay bạn bước vào một quán cà phê hiện đại, <u>bạn có thể sẽ thấy hầu hết mọi người đang đắm chìm vào điện thoại thông minh</u> hoặc máy tính xách tay của họ thay vì trò chuyện với người ngồi cạnh."</p>
+                            <p><strong>2. Phân tích & dịch nghĩa 4 đáp án:</strong></p>
+                            <ul class="list-disc pl-5 space-y-1">
+                                <li><strong>people are seen using their devices instead of talking to one another</strong>: mọi người được nhìn thấy đang dùng thiết bị thay vì nói chuyện với nhau (bị trùng lặp ý <em>instead of talking to one another</em> với cụm <em>rather than conversing with the person sitting next to them</em> ở cuối câu).</li>
+                                <li><strong>you are likely to see most people immersed in their smartphones</strong>: bạn có khả năng sẽ thấy hầu hết mọi người đắm chìm vào điện thoại thông minh của họ.</li>
+                                <li><strong>the staff will politely ask you to turn off your electronic devices</strong>: nhân viên sẽ lịch sự yêu cầu bạn tắt các thiết bị điện tử (sai logic vì ngay sau đó có từ nối <em>"or laptops"</em>).</li>
+                                <li><strong>you could catch nearly everyone staring at their handsets</strong>: dùng <em>could</em> làm giảm tính chắc chắn của câu điều kiện loại 1 trong hiện tại và <em>handsets</em> ít tự nhiên hơn <em>smartphones</em> khi đi cặp với <em>laptops</em>.</li>
+                            </ul>
+                            <p><strong>3. Tại sao đáp án B đúng?</strong> Mệnh đề <em>If</em> chia hiện tại đơn (<em>"If you walk..."</em>) với chủ ngữ <em>"you"</em>, nên mệnh đề chính dùng chủ ngữ <em>"you"</em> + cấu trúc <strong>be likely to V</strong> (có khả năng làm gì), đồng thời danh từ <em>"their smartphones"</em> nối song song cực mượt với <em>"or laptops"</em> ngay phía sau.</p>
+                            <p><strong>4. Tại sao 3 đáp án còn lại sai?</strong> A lặp ý với phần cuối câu; C vô nghĩa khi ghép với <em>"or laptops"</em>; D dùng <em>could</em> kém chuẩn xác hơn <em>are likely to</em> ở thì hiện tại.</p>
+                        `
+                    },
+                    {
+                        id: 20,
+                        blankId: "blank-20",
+                        prompt: "Question 20: Chọn mệnh đề đúng cho chỗ trống (20):",
+                        options: [
+                            { text: "students can retrieve learning materials far beyond what their schools can provide", isCorrect: false },
+                            { text: "so individuals can share information with people from all over the world", isCorrect: false },
+                            { text: "people gain access to the same resources regardless of their location", isCorrect: true },
+                            { text: "organizations must adopt secure tools to protect sensitive data during collaboration", isCorrect: false }
+                        ],
+                        explanation: `
+                            <p><strong>1. Dịch câu hỏi:</strong> "Bằng cách kết nối máy tính với Internet, <u>mọi người có thể tiếp cận cùng một nguồn tài nguyên bất kể vị trí địa lý của họ ở đâu</u>."</p>
+                            <p><strong>2. Phân tích & dịch nghĩa 4 đáp án:</strong></p>
+                            <ul class="list-disc pl-5 space-y-1">
+                                <li><strong>students can retrieve learning materials far beyond what their schools can provide</strong>: học sinh có thể tìm tài liệu học tập vượt xa những gì trường cung cấp (đoạn văn đang nói về <em>remote work & international cooperation</em> chứ không nói về trường học).</li>
+                                <li><strong>so individuals can share information with people from all over the world</strong>: vì vậy các cá nhân có thể chia sẻ thông tin... (sai ngữ pháp vì sau cụm giới từ <em>By V-ing,</em> phải là mệnh đề chính S + V, không được thêm liên từ <em>so</em>).</li>
+                                <li><strong>people gain access to the same resources regardless of their location</strong>: mọi người giành được quyền truy cập vào cùng một nguồn tài nguyên bất kể vị trí của họ.</li>
+                                <li><strong>organizations must adopt secure tools to protect sensitive data during collaboration</strong>: các tổ chức phải áp dụng công cụ bảo mật để bảo vệ dữ liệu nhạy cảm (lạc đề sang vấn đề an ninh mạng).</li>
+                            </ul>
+                            <p><strong>3. Tại sao đáp án C đúng?</strong> Về ngữ pháp, mệnh đề bắt đầu bằng <em>"people gain access..."</em> khớp chuẩn với cụm trạng ngữ <em>"By connecting a computer to the Internet,"</em>. Về ngữ nghĩa, cụm <em>"regardless of their location"</em> (bất kể vị trí địa lý) liên kết chặt chẽ với câu sau: <em>"This connectivity allows individuals from different corners of the world to collaborate..."</em> (Sự kết nối này cho phép các cá nhân từ khắp mọi nơi trên thế giới hợp tác...).</p>
+                            <p><strong>4. Tại sao 3 đáp án còn lại sai?</strong> B sai cấu trúc ngữ pháp vì thừa từ <em>so</em>; A và D không ăn nhập với chủ đề hợp tác toàn cầu không giới hạn khoảng cách của đoạn văn.</p>
+                        `
+                    }
+                ]
+            },
+            {
+                sectionTitle: "Reading Passage 4: Reading Comprehension (Questions 21 - 28)",
+                sectionSubtitle: "Read the following passage and mark the letter A, B, C, D on your answer sheet to indicate the best answer to each of the following questions from 23 to 30.",
+                passageTitle: "What Is Music?",
+                passageHTML: `
+                    <p class="mb-2"><strong>[Paragraph 1]</strong> Music has likely existed since the beginning of human history and even before civilization. <em>However</em>, defining music is still difficult. For instance, birdsong is melodic but not made with the purpose of being music. Some argue it cannot be considered real music.</p>
+                    <p class="mb-2"><strong>[Paragraph 2]</strong> Modern composers have challenged traditional ideas of music. For example, John Cage created works based on silence, claiming <u><strong>they</strong></u> were music. Because of such changes, music is now seen as something defined by the listener — like beauty, it depends on personal perception.</p>
+                    <p class="mb-2"><strong>[Paragraph 3]</strong> Music can be broken into elements such as notes, rhythms, and harmonies. <u><strong>Ancient</strong></u> scholars believed melodies were formed by arranging notes "horizontally", while harmony was formed by stacking notes "vertically". One basic feature in most music is the "pulse" – the steady beat we clap or tap along to.</p>
+                    <p class="mb-2"><strong>[Paragraph 4]</strong> Another way to organize music is by genre. Even children can recognize the difference between classical and rock music. Each genre has many sub – genres. Classical music includes forms like symphonies or operas, while modern musicians sometimes mix genres, like playing rock with orchestras.</p>
+                    <p class="mb-2"><strong>[Paragraph 5]</strong> Music also involves different roles. A song often needs a composer, a lyricist, and a performer. Sometimes old tunes are reused with new lyrics. Performers may also change the style of a song. Jazz, in particular, allows freedom and expects musicians to improvise each time they play.</p>
+                    <p class="mb-2"><strong>[Paragraph 6]</strong> Finally, the audience and setting are <u><strong>crucial</strong></u>. Some music, like jazz, is best enjoyed live in small spaces, while classical fans may prefer the full sound of a concert hall. Background music in films changes how we feel, even if we don't always notice it.</p>
+                    <p class="text-right italic font-bold text-slate-600 text-sm">[Adapted from https://nativespeaker.vn/]</p>
+                `,
+                questions: [
+                    {
+                        id: 21,
+                        prompt: "Question 21: Which of the following is NOT mentioned as a role involved in music production?",
+                        options: [
+                            { text: "lyricist", isCorrect: false },
+                            { text: "conductor", isCorrect: true },
+                            { text: "composer", isCorrect: false },
+                            { text: "performer", isCorrect: false }
+                        ],
+                        explanation: `
+                            <p><strong>1. Dịch câu hỏi:</strong> "Vai trò nào sau đây <u>KHÔNG</u> được nhắc đến như một vai trò tham gia vào việc sản xuất âm nhạc?"</p>
+                            <p><strong>2. Phân tích & dịch nghĩa 4 đáp án:</strong></p>
+                            <ul class="list-disc pl-5 space-y-1">
+                                <li><strong>lyricist</strong> (n): người viết lời bài hát (nhạc sĩ viết lời).</li>
+                                <li><strong>conductor</strong> (n): nhạc trưởng (người chỉ huy dàn nhạc).</li>
+                                <li><strong>composer</strong> (n): nhà soạn nhạc.</li>
+                                <li><strong>performer</strong> (n): người biểu diễn, nghệ sĩ trình diễn.</li>
+                            </ul>
+                            <p><strong>3. Tại sao đáp án "conductor" đúng?</strong> Dẫn chứng ở đoạn 5, câu thứ 2: <em>"A song often needs a <u>composer</u>, a <u>lyricist</u>, and a <u>performer</u>."</em> (Một bài hát thường cần một nhà soạn nhạc, một người viết lời và một người biểu diễn). Như vậy, từ <strong>conductor</strong> (nhạc trưởng) hoàn toàn không xuất hiện trong bài.</p>
+                            <p><strong>4. Tại sao 3 đáp án còn lại sai?</strong> Cả <em>lyricist, composer</em> và <em>performer</em> đều được liệt kê nguyên văn trong đoạn 5.</p>
+                        `
+                    },
+                    {
+                        id: 22,
+                        prompt: "Question 22: The word “they” in paragraph 2 refers to:",
+                        options: [
+                            { text: "works", isCorrect: true },
+                            { text: "ideas", isCorrect: false },
+                            { text: "listeners", isCorrect: false },
+                            { text: "composers", isCorrect: false }
+                        ],
+                        explanation: `
+                            <p><strong>1. Dịch câu hỏi:</strong> "Từ <strong>“they”</strong> ở đoạn 2 quy chiếu cho từ nào?"</p>
+                            <p><strong>2. Phân tích & dịch nghĩa 4 đáp án:</strong></p>
+                            <ul class="list-disc pl-5 space-y-1">
+                                <li><strong>works</strong> (n số nhiều): các tác phẩm (âm nhạc/nghệ thuật).</li>
+                                <li><strong>ideas</strong> (n số nhiều): các ý tưởng.</li>
+                                <li><strong>listeners</strong> (n số nhiều): những người nghe.</li>
+                                <li><strong>composers</strong> (n số nhiều): các nhà soạn nhạc.</li>
+                            </ul>
+                            <p><strong>3. Tại sao đáp án "works" đúng?</strong> Dẫn chứng câu 2 của đoạn 2: <em>"For example, John Cage created <u>works</u> based on silence, claiming <u>they</u> were music."</em> (Ví dụ, John Cage đã sáng tác ra các tác phẩm dựa trên sự im lặng, và tuyên bố rằng chúng chính là âm nhạc). Đại từ <strong>they</strong> thay thế cho danh từ số nhiều đứng ngay trước đó là <strong>works</strong>.</p>
+                            <p><strong>4. Tại sao 3 đáp án còn lại sai?</strong> <em>composers</em> là người sáng tác, không thể tuyên bố "các nhà soạn nhạc là âm nhạc"; <em>ideas</em> ở câu trước; <em>listeners</em> ở câu sau.</p>
+                        `
+                    },
+                    {
+                        id: 23,
+                        prompt: "Question 23: The word “ancient” in paragraph 3 is opposite in meaning to:",
+                        options: [
+                            { text: "historical", isCorrect: false },
+                            { text: "traditional", isCorrect: false },
+                            { text: "modern", isCorrect: true },
+                            { text: "distant", isCorrect: false }
+                        ],
+                        explanation: `
+                            <p><strong>1. Dịch câu hỏi:</strong> "Từ <strong>“ancient”</strong> ở đoạn 3 trái nghĩa với từ nào?"</p>
+                            <p><strong>2. Phân tích & dịch nghĩa 4 đáp án:</strong></p>
+                            <ul class="list-disc pl-5 space-y-1">
+                                <li><strong>historical</strong> (adj): thuộc về lịch sử.</li>
+                                <li><strong>traditional</strong> (adj): thuộc về truyền thống.</li>
+                                <li><strong>modern</strong> (adj): hiện đại.</li>
+                                <li><strong>distant</strong> (adj): xa xôi, xa cách.</li>
+                            </ul>
+                            <p><strong>3. Tại sao đáp án "modern" đúng?</strong> Trong ngữ cảnh đoạn 3: <em>"<u>Ancient</u> scholars believed melodies were formed..."</em>, từ <strong>ancient</strong> có nghĩa là "cổ đại, xưa cũ". Trái nghĩa trực tiếp với "cổ đại" chính là <strong>modern</strong> (hiện đại).</p>
+                            <p><strong>4. Tại sao 3 đáp án còn lại sai?</strong> <em>historical, traditional</em> gần nghĩa với cổ xưa hơn là trái nghĩa; <em>distant</em> chỉ khoảng cách địa lý/thời gian xa chứ không mang nghĩa đối lập "hiện đại".</p>
+                        `
+                    },
+                    {
+                        id: 24,
+                        prompt: "Question 24: The word “crucial” in the last paragraph is closest in meaning to:",
+                        options: [
+                            { text: "obvious", isCorrect: false },
+                            { text: "important", isCorrect: true },
+                            { text: "entertaining", isCorrect: false },
+                            { text: "available", isCorrect: false }
+                        ],
+                        explanation: `
+                            <p><strong>1. Dịch câu hỏi:</strong> "Từ <strong>“crucial”</strong> ở đoạn cuối đồng nghĩa với từ nào nhất?"</p>
+                            <p><strong>2. Phân tích & dịch nghĩa 4 đáp án:</strong></p>
+                            <ul class="list-disc pl-5 space-y-1">
+                                <li><strong>obvious</strong> (adj): rõ ràng, hiển nhiên.</li>
+                                <li><strong>important</strong> (adj): quan trọng, thiết yếu.</li>
+                                <li><strong>entertaining</strong> (adj): mang tính giải trí, thú vị.</li>
+                                <li><strong>available</strong> (adj): có sẵn, rảnh rỗi.</li>
+                            </ul>
+                            <p><strong>3. Tại sao đáp án "important" đúng?</strong> Câu đầu đoạn cuối viết: <em>"Finally, the audience and setting are <u>crucial</u>."</em> (Cuối cùng, khán giả và không gian biểu diễn là vô cùng quan trọng). Tính từ <strong>crucial</strong> = <strong>important</strong> / essential (quan trọng, cốt yếu).</p>
+                            <p><strong>4. Tại sao 3 đáp án còn lại sai?</strong> <em>obvious</em> (rõ ràng), <em>entertaining</em> (giải trí) và <em>available</em> (có sẵn) đều khác nghĩa hoàn toàn với <em>crucial</em>.</p>
+                        `
+                    },
+                    {
+                        id: 25,
+                        prompt: "Question 25: Which of the following best rephrases the idea: “Because of such changes, music is now seen as something defined by the listener — like beauty, it depends on personal perception.”",
+                        options: [
+                            { text: "Music today is more focused on beauty and emotions than in the past.", isCorrect: false },
+                            { text: "Whether something is music depends on what the composer wants it to be.", isCorrect: false },
+                            { text: "The definition of music is now flexible and depends on individual interpretation.", isCorrect: true },
+                            { text: "Most people believe music should be emotionally powerful and artistic.", isCorrect: false }
+                        ],
+                        explanation: `
+                            <p><strong>1. Dịch câu hỏi:</strong> "Câu nào sau đây diễn đạt lại chính xác nhất ý: <em>'Bởi vì những thay đổi như vậy, âm nhạc ngày nay được xem là thứ do người nghe định nghĩa — giống như cái đẹp, nó phụ thuộc vào cảm nhận cá nhân.'</em>"</p>
+                            <p><strong>2. Phân tích & dịch nghĩa 4 đáp án:</strong></p>
+                            <ul class="list-disc pl-5 space-y-1">
+                                <li><strong>Music today is more focused on beauty and emotions than in the past.</strong>: Âm nhạc ngày nay tập trung vào cái đẹp và cảm xúc nhiều hơn quá khứ (sai vì bài chỉ so sánh âm nhạc <em>giống như</em> cái đẹp ở tính chủ quan).</li>
+                                <li><strong>Whether something is music depends on what the composer wants it to be.</strong>: Một thứ có phải âm nhạc hay không phụ thuộc vào điều nhà soạn nhạc muốn (sai, bài nói phụ thuộc vào <em>listener</em> - người nghe, chứ không phải <em>composer</em>).</li>
+                                <li><strong>The definition of music is now flexible and depends on individual interpretation.</strong>: Định nghĩa về âm nhạc ngày nay rất linh hoạt và phụ thuộc vào sự cảm nhận/diễn giải của từng cá nhân.</li>
+                                <li><strong>Most people believe music should be emotionally powerful and artistic.</strong>: Hầu hết mọi người tin âm nhạc nên giàu cảm xúc và nghệ thuật (không được nhắc tới trong câu gốc).</li>
+                            </ul>
+                            <p><strong>3. Tại sao đáp án C đúng?</strong> Cụm <em>"defined by the listener"</em> được diễn đạt lại thành <em>"flexible"</em> (linh hoạt), và <em>"depends on personal perception"</em> được paraphrase chuẩn xác thành <em>"depends on individual interpretation"</em> (phụ thuộc vào sự cảm nhận của từng cá nhân).</p>
+                            <p><strong>4. Tại sao 3 đáp án còn lại sai?</strong> A hiểu sai phép so sánh <em>"like beauty"</em>; B đảo ngược chủ thể từ <em>listener</em> sang <em>composer</em>; D bịa thêm thông tin không có trong câu gốc.</p>
+                        `
+                    },
+                    {
+                        id: 26,
+                        prompt: "Question 26: Which of the following statements is TRUE according to the passage?",
+                        options: [
+                            { text: "Most music forms do not have a steady beat or pulse.", isCorrect: false },
+                            { text: "Classical music is a genre that has sub – genres like symphonies or operas.", isCorrect: true },
+                            { text: "Ancient scholars believed that harmony was created by arranging notes side by side.", isCorrect: false },
+                            { text: "Performers of jazz music are generally expected to play the same way each time.", isCorrect: false }
+                        ],
+                        explanation: `
+                            <p><strong>1. Dịch câu hỏi:</strong> "Phát biểu nào sau đây là <u>ĐÚNG</u> theo nội dung bài đọc?"</p>
+                            <p><strong>2. Phân tích & dịch nghĩa 4 đáp án:</strong></p>
+                            <ul class="list-disc pl-5 space-y-1">
+                                <li><strong>Most music forms do not have a steady beat or pulse.</strong>: Hầu hết các thể loại nhạc không có nhịp điệu đều đặn hay phách.</li>
+                                <li><strong>Classical music is a genre that has sub – genres like symphonies or operas.</strong>: Nhạc cổ điển là một thể loại có các tiểu thể loại như giao hưởng hoặc nhạc kịch opera.</li>
+                                <li><strong>Ancient scholars believed that harmony was created by arranging notes side by side.</strong>: Các học giả cổ đại tin rằng hòa âm được tạo ra bằng cách xếp các nốt nhạc nằm ngang cạnh nhau.</li>
+                                <li><strong>Performers of jazz music are generally expected to play the same way each time.</strong>: Các nghệ sĩ biểu diễn nhạc jazz thường được kỳ vọng chơi theo cùng một cách mỗi lần biểu diễn.</li>
+                            </ul>
+                            <p><strong>3. Tại sao đáp án B đúng?</strong> Dẫn chứng ở đoạn 4: <em>"Each genre has many sub – genres. Classical music includes forms like symphonies or operas..."</em> (Mỗi thể loại có nhiều tiểu thể loại. Nhạc cổ điển bao gồm các hình thức như giao hưởng hay opera). (Lưu ý nhỏ: trong đề in gốc câu B có gõ từ "the only genre", nhưng xét theo phương pháp loại trừ tuyệt đối 3 câu sai rành rành là A, C, D thì B là đáp án đúng duy nhất của đề).</p>
+                            <p><strong>4. Tại sao 3 đáp án còn lại sai rành rành?</strong></p>
+                            <ul class="list-disc pl-5 space-y-1">
+                                <li><strong>A sai:</strong> Đoạn 3 ghi <em>"One basic feature in most music is the 'pulse' – the steady beat..."</em> (Hầu hết âm nhạc <strong>có</strong> nhịp đều đặn, không phải <em>do not have</em>).</li>
+                                <li><strong>C sai:</strong> Đoạn 3 ghi giai điệu (<em>melodies</em>) mới xếp nằm ngang (<em>horizontally / side by side</em>), còn hòa âm (<em>harmony</em>) là xếp chồng theo chiều dọc (<em>vertically</em>).</li>
+                                <li><strong>D sai:</strong> Đoạn 5 ghi nhạc Jazz cho phép tự do và kỳ vọng nhạc công ứng biến (<em>improvise</em>) mỗi lần chơi, trái ngược với <em>play the same way</em>.</li>
+                            </ul>
+                        `
+                    },
+                    {
+                        id: 27,
+                        prompt: "Question 27: Which paragraph explains how musical elements like notes and rhythms are organized?",
+                        options: [
+                            { text: "Paragraph 2", isCorrect: false },
+                            { text: "Paragraph 3", isCorrect: true },
+                            { text: "Paragraph 4", isCorrect: false },
+                            { text: "Paragraph 5", isCorrect: false }
+                        ],
+                        explanation: `
+                            <p><strong>1. Dịch câu hỏi:</strong> "Đoạn văn nào giải thích cách các yếu tố âm nhạc như nốt nhạc và nhịp điệu được sắp xếp/tổ chức?"</p>
+                            <p><strong>2. Phân tích & dịch nghĩa 4 đáp án:</strong></p>
+                            <ul class="list-disc pl-5 space-y-1">
+                                <li><strong>Paragraph 2</strong>: Đoạn 2 (nói về các nhà soạn nhạc hiện đại và cảm nhận của người nghe).</li>
+                                <li><strong>Paragraph 3</strong>: Đoạn 3 (nói về các thành tố âm nhạc: nốt nhạc, nhịp điệu, hòa âm).</li>
+                                <li><strong>Paragraph 4</strong>: Đoạn 4 (nói về các thể loại âm nhạc - genres).</li>
+                                <li><strong>Paragraph 5</strong>: Đoạn 5 (nói về các vai trò trong âm nhạc và nhạc Jazz).</li>
+                            </ul>
+                            <p><strong>3. Tại sao đáp án "Paragraph 3" đúng?</strong> Câu mở đầu của Đoạn 3 nêu rõ: <em>"Music can be broken into elements such as <u>notes, rhythms, and harmonies</u>."</em> và giải thích cách sắp xếp nốt nhạc theo chiều ngang và chiều dọc.</p>
+                            <p><strong>4. Tại sao 3 đáp án còn lại sai?</strong> Đoạn 2, 4, 5 nói về các khía cạnh khác (định nghĩa, thể loại, vai trò) chứ không phân tích nốt nhạc và nhịp điệu.</p>
+                        `
+                    },
+                    {
+                        id: 28,
+                        prompt: "Question 28: The idea that music might have existed even before human civilization is mentioned in __________.",
+                        options: [
+                            { text: "paragraph 1", isCorrect: true },
+                            { text: "paragraph 2", isCorrect: false },
+                            { text: "paragraph 3", isCorrect: false },
+                            { text: "paragraph 6", isCorrect: false }
+                        ],
+                        explanation: `
+                            <p><strong>1. Dịch câu hỏi:</strong> "Ý tưởng cho rằng âm nhạc có thể đã tồn tại thậm chí trước cả nền văn minh nhân loại được đề cập ở __________."</p>
+                            <p><strong>2. Phân tích & dịch nghĩa 4 đáp án:</strong></p>
+                            <ul class="list-disc pl-5 space-y-1">
+                                <li><strong>paragraph 1</strong>: đoạn 1.</li>
+                                <li><strong>paragraph 2</strong>: đoạn 2.</li>
+                                <li><strong>paragraph 3</strong>: đoạn 3.</li>
+                                <li><strong>paragraph 6</strong>: đoạn 6.</li>
+                            </ul>
+                            <p><strong>3. Tại sao đáp án "paragraph 1" đúng?</strong> Ngay câu đầu tiên của <strong>Đoạn 1</strong> có viết: <em>"Music has likely existed since the beginning of human history and <u>even before civilization</u>."</em></p>
+                            <p><strong>4. Tại sao 3 đáp án còn lại sai?</strong> Thông tin này không nằm ở đoạn 2, 3 hay 6.</p>
+                        `
+                    }
+                ]
+            },
+            {
+                sectionTitle: "II. WRITING (12 Questions – Chuyển sang Trắc nghiệm Tương tác)",
+                sectionSubtitle: "Part 1: Rewrite the sentences without changing their meanings (Questions 29 - 32 / Writing Q1 - Q4)",
+                questions: [
+                    {
+                        id: 29,
+                        prompt: `
+                            <div class="text-xs font-extrabold text-purple-600 uppercase mb-1">Writing – Question 1 (Câu 29):</div>
+                            <p class="font-bold text-slate-800 mb-1">My daughter and I noticed a homeless boy sleeping in a cardboard. We were walking along the street then.</p>
+                            <p class="font-extrabold text-indigo-700">→ While __________</p>
+                        `,
+                        options: [
+                            { text: "While my daughter and I were walking along the street, we noticed a homeless boy sleeping in a cardboard.", isCorrect: true },
+                            { text: "While my daughter and I walked along the street, we were noticing a homeless boy sleeping in a cardboard.", isCorrect: false },
+                            { text: "While my daughter and I were walking along the street, we were noticing a homeless boy sleeping in a cardboard.", isCorrect: false },
+                            { text: "While my daughter and I walked along the street, we noticed a homeless boy sleeping in a cardboard.", isCorrect: false }
+                        ],
+                        explanation: `
+                            <p><strong>1. Dịch câu hoàn chỉnh:</strong> "Trong khi con gái tôi và tôi đang đi bộ dọc theo con phố, chúng tôi bắt gặp một cậu bé vô gia cư đang ngủ trong một thùng bìa các-tông."</p>
+                            <p><strong>2. Phân tích 4 đáp án:</strong></p>
+                            <ul class="list-disc pl-5 space-y-1">
+                                <li><strong>While my daughter and I were walking along the street, we noticed a homeless boy sleeping in a cardboard.</strong>: Mệnh đề <em>While</em> chia quá khứ tiếp diễn (hành động đang diễn ra), mệnh đề chính chia quá khứ đơn (hành động bất chợt xen vào).</li>
+                                <li><strong>While my daughter and I walked along the street, we were noticing a homeless boy sleeping in a cardboard.</strong>: Đảo ngược sai 2 thì và dùng sai <em>were noticing</em> (động từ tri giác <em>notice</em> không chia tiếp diễn).</li>
+                                <li><strong>While my daughter and I were walking along the street, we were noticing a homeless boy sleeping in a cardboard.</strong>: Sai vì dùng thì tiếp diễn với động từ <em>notice</em>.</li>
+                                <li><strong>While my daughter and I walked along the street, we noticed a homeless boy sleeping in a cardboard.</strong>: Thiếu tính chất hành động đang diễn ra của thì quá khứ tiếp diễn sau <em>While</em>.</li>
+                            </ul>
+                            <p><strong>3. Tại sao đáp án A đúng?</strong> Áp dụng cấu trúc phối hợp thì Quá khứ tiếp diễn & Quá khứ đơn (Unit 4 - Grade 10): <strong>While + S + was/were + V-ing, S + V2/ed</strong> (diễn tả một hành động đang xảy ra trong quá khứ thì có hành động khác xen vào).</p>
+                            <p><strong>4. Tại sao 3 đáp án còn lại sai?</strong> B và C chia thì tiếp diễn cho động từ chỉ nhận thức <em>notice</em>; D không giữ lại thì quá khứ tiếp diễn <em>were walking</em> của câu gốc.</p>
+                        `
+                    },
+                    {
+                        id: 30,
+                        prompt: `
+                            <div class="text-xs font-extrabold text-purple-600 uppercase mb-1">Writing – Question 2 (Câu 30):</div>
+                            <p class="font-bold text-slate-800 mb-1">The last time he composed music was 16 months ago.</p>
+                            <p class="font-extrabold text-indigo-700">→ He last __________</p>
+                        `,
+                        options: [
+                            { text: "He last composed music 16 months ago.", isCorrect: true },
+                            { text: "He last has composed music for 16 months.", isCorrect: false },
+                            { text: "He last composed music for 16 months.", isCorrect: false },
+                            { text: "He last was composing music 16 months ago.", isCorrect: false }
+                        ],
+                        explanation: `
+                            <p><strong>1. Dịch câu hoàn chỉnh:</strong> "Lần cuối cùng anh ấy sáng tác nhạc là cách đây 16 tháng."</p>
+                            <p><strong>2. Phân tích 4 đáp án:</strong></p>
+                            <ul class="list-disc pl-5 space-y-1">
+                                <li><strong>He last composed music 16 months ago.</strong>: Dùng thì quá khứ đơn chuẩn xác với <em>last</em> và <em>ago</em>.</li>
+                                <li><strong>He last has composed music for 16 months.</strong>: Sai nghiêm trọng vì từ <em>last</em> (lần cuối) không đi với thì hiện tại hoàn thành <em>has composed</em>.</li>
+                                <li><strong>He last composed music for 16 months.</strong>: Sai giới từ <em>for</em> (mốc thời gian ở thì quá khứ đơn phải dùng <em>ago</em>, không dùng <em>for</em>).</li>
+                                <li><strong>He last was composing music 16 months ago.</strong>: Dùng sai thì quá khứ tiếp diễn cho một hành động chấm dứt hoàn toàn tại một mốc thời gian trong quá khứ.</li>
+                            </ul>
+                            <p><strong>3. Tại sao đáp án A đúng?</strong> Công thức viết lại câu đồng nghĩa (Unit 5 - Grade 10):<br><strong>The last time + S + V2/ed + was + [khoảng thời gian] + ago</strong> = <strong>S + last + V2/ed + [khoảng thời gian] + ago</strong>.</p>
+                            <p><strong>4. Tại sao 3 đáp án còn lại sai?</strong> B chia sai thì hiện tại hoàn thành; C dùng sai <em>for</em> thay cho <em>ago</em>; D chia sai thì quá khứ tiếp diễn.</p>
+                        `
+                    },
+                    {
+                        id: 31,
+                        prompt: `
+                            <div class="text-xs font-extrabold text-purple-600 uppercase mb-1">Writing – Question 3 (Câu 31):</div>
+                            <p class="font-bold text-slate-800 mb-1">It took him a long time to paint this picture. (<strong>spent</strong>)</p>
+                            <p class="font-extrabold text-indigo-700">→ He __________ this picture.</p>
+                        `,
+                        options: [
+                            { text: "He spent a long time painting this picture.", isCorrect: true },
+                            { text: "He spent a long time to paint this picture.", isCorrect: false },
+                            { text: "He spent a long time paint this picture.", isCorrect: false },
+                            { text: "He spends a long time painting this picture.", isCorrect: false }
+                        ],
+                        explanation: `
+                            <p><strong>1. Dịch câu hoàn chỉnh:</strong> "Anh ấy đã dành rất nhiều thời gian để vẽ bức tranh này."</p>
+                            <p><strong>2. Phân tích 4 đáp án:</strong></p>
+                            <ul class="list-disc pl-5 space-y-1">
+                                <li><strong>He spent a long time painting this picture.</strong>: Chia quá khứ đơn <em>spent</em> + <em>a long time</em> + <em>V-ing (painting)</em>.</li>
+                                <li><strong>He spent a long time to paint this picture.</strong>: Sai ngữ pháp vì sau <em>spend + thời gian</em> phải là <em>V-ing</em> chứ không phải <em>to V</em>.</li>
+                                <li><strong>He spent a long time paint this picture.</strong>: Sai ngữ pháp vì dùng động từ nguyên mẫu <em>paint</em>.</li>
+                                <li><strong>He spends a long time painting this picture.</strong>: Sai thì (câu gốc dùng quá khứ đơn <em>took</em>, câu này lại chia hiện tại đơn <em>spends</em>).</li>
+                            </ul>
+                            <p><strong>3. Tại sao đáp án A đúng?</strong> Công thức kinh điển:<br><strong>It took + O + [thời gian] + to V</strong> = <strong>S + spent + [thời gian] + V-ing</strong>.</p>
+                            <p><strong>4. Tại sao 3 đáp án còn lại sai?</strong> B và C chia sai dạng động từ sau <em>spend</em>; D làm lệch thì so với câu gốc.</p>
+                        `
+                    },
+                    {
+                        id: 32,
+                        prompt: `
+                            <div class="text-xs font-extrabold text-purple-600 uppercase mb-1">Writing – Question 4 (Câu 32):</div>
+                            <p class="font-bold text-slate-800 mb-1">Rita is a good drummer. She will probably be invited to join the band. <em>(Make compound sentences using “SO”)</em></p>
+                            <p class="font-extrabold text-indigo-700">→ __________</p>
+                        `,
+                        options: [
+                            { text: "Rita is a good drummer, so she will probably be invited to join the band.", isCorrect: true },
+                            { text: "Rita is a good drummer so, she will probably be invited to join the band.", isCorrect: false },
+                            { text: "So Rita is a good drummer, she will probably be invited to join the band.", isCorrect: false },
+                            { text: "Rita is a good drummer, so she will probably be invite to join the band.", isCorrect: false }
+                        ],
+                        explanation: `
+                            <p><strong>1. Dịch câu hoàn chỉnh:</strong> "Rita là một tay trống giỏi, vì vậy cô ấy có lẽ sẽ được mời gia nhập ban nhạc."</p>
+                            <p><strong>2. Phân tích 4 đáp án:</strong></p>
+                            <ul class="list-disc pl-5 space-y-1">
+                                <li><strong>Rita is a good drummer, so she will probably be invited to join the band.</strong>: Câu ghép chuẩn xác với dấu phẩy đặt trước liên từ <em>so</em> và giữ nguyên cấu trúc bị động <em>be invited</em>.</li>
+                                <li><strong>Rita is a good drummer so, she will probably be invited to join the band.</strong>: Đặt sai vị trí dấu phẩy (dấu phẩy phải đứng <em>trước</em> <em>so</em>, không đứng sau <em>so</em>).</li>
+                                <li><strong>So Rita is a good drummer, she will probably be invited to join the band.</strong>: Dùng sai <em>So</em> đầu câu như <em>Because</em> (<em>so</em> là liên từ kết hợp trong câu ghép nên đứng giữa hai mệnh đề).</li>
+                                <li><strong>Rita is a good drummer, so she will probably be invite to join the band.</strong>: Sai lỗi chính tả/ngữ pháp ở cuối câu (<em>be invite</em> thiếu đuôi <em>-d</em> của thể bị động <em>be invited</em>).</li>
+                            </ul>
+                            <p><strong>3. Tại sao đáp án A đúng?</strong> Kiến thức Câu ghép (Compound sentences - Unit 3 - Grade 10): <strong>Mệnh đề nguyên nhân + , + so + Mệnh đề kết quả</strong>.</p>
+                            <p><strong>4. Tại sao 3 đáp án còn lại sai?</strong> B sai dấu câu; C sai vị trí liên từ kết hợp; D viết thiếu chữ <em>d</em> trong <em>invited</em>.</p>
+                        `
+                    }
+                ]
+            },
+            {
+                sectionTitle: "Part 2: Word Forms (Questions 33 - 36 / Writing Q5 - Q8)",
+                sectionSubtitle: "Give the correct form of the words in CAPITAL to complete the sentences.",
+                questions: [
+                    {
+                        id: 33,
+                        prompt: `
+                            <div class="text-xs font-extrabold text-purple-600 uppercase mb-1">Writing – Question 5 (Câu 33):</div>
+                            <p class="font-bold text-slate-800">The local people were really __________. They supported us all the time we stayed there. <strong>(HELP)</strong></p>
+                        `,
+                        options: [
+                            { text: "helpful", isCorrect: true },
+                            { text: "helpless", isCorrect: false },
+                            { text: "helpfully", isCorrect: false },
+                            { text: "help", isCorrect: false }
+                        ],
+                        explanation: `
+                            <p><strong>1. Dịch câu hoàn chỉnh:</strong> "Người dân địa phương thực sự rất <u>nhiệt tình giúp đỡ</u>. Họ đã hỗ trợ chúng tôi suốt thời gian chúng tôi ở đó."</p>
+                            <p><strong>2. Phân tích & dịch nghĩa 4 đáp án:</strong></p>
+                            <ul class="list-disc pl-5 space-y-1">
+                                <li><strong>helpful</strong> (adj): hay giúp đỡ, nhiệt tình, có ích.</li>
+                                <li><strong>helpless</strong> (adj): bất lực, vô vọng, không tự lo được.</li>
+                                <li><strong>helpfully</strong> (adv): một cách nhiệt tình, hữu ích.</li>
+                                <li><strong>help</strong> (v/n): giúp đỡ, sự giúp đỡ.</li>
+                            </ul>
+                            <p><strong>3. Tại sao đáp án "helpful" đúng?</strong> Sau động từ tobe <em>"were"</em> và trạng từ chỉ mức độ <em>"really"</em>, ta cần một tính từ mô tả tính cách con người. Dựa vào câu sau <em>"They supported us..."</em> (Họ đã hỗ trợ chúng tôi), tính từ mang nghĩa tích cực là <strong>helpful</strong>.</p>
+                            <p><strong>4. Tại sao 3 đáp án còn lại sai?</strong> <em>helpless</em> mang nghĩa trái ngược (bất lực); <em>helpfully</em> là trạng từ không dùng sau động từ <em>to be</em> để miêu tả chủ ngữ; <em>help</em> là động từ/danh từ.</p>
+                        `
+                    },
+                    {
+                        id: 34,
+                        prompt: `
+                            <div class="text-xs font-extrabold text-purple-600 uppercase mb-1">Writing – Question 6 (Câu 34):</div>
+                            <p class="font-bold text-slate-800">Members of our volunteer clubs are __________ about raising money for charity. <strong>(EXCITE)</strong></p>
+                        `,
+                        options: [
+                            { text: "excited", isCorrect: true },
+                            { text: "exciting", isCorrect: false },
+                            { text: "excitement", isCorrect: false },
+                            { text: "excitedly", isCorrect: false }
+                        ],
+                        explanation: `
+                            <p><strong>1. Dịch câu hoàn chỉnh:</strong> "Các thành viên của câu lạc bộ tình nguyện của chúng tôi rất <u>hào hứng</u> về việc gây quỹ từ thiện."</p>
+                            <p><strong>2. Phân tích & dịch nghĩa 4 đáp án:</strong></p>
+                            <ul class="list-disc pl-5 space-y-1">
+                                <li><strong>excited</strong> (adj): cảm thấy hào hứng, phấn khởi (chỉ cảm xúc của con người).</li>
+                                <li><strong>exciting</strong> (adj): thú vị, gây hào hứng (chỉ tính chất của sự vật, sự việc).</li>
+                                <li><strong>excitement</strong> (n): sự phấn khích, niềm hào hứng.</li>
+                                <li><strong>excitedly</strong> (adv): một cách hào hứng.</li>
+                            </ul>
+                            <p><strong>3. Tại sao đáp án "excited" đúng?</strong> Chủ ngữ là người (<em>Members of our volunteer clubs</em>) kết hợp với cấu trúc <strong>be excited about + V-ing/N</strong> (hào hứng về việc gì) → chọn <strong>excited</strong>.</p>
+                            <p><strong>4. Tại sao 3 đáp án còn lại sai?</strong> <em>exciting</em> dùng để mô tả tính chất sự vật; <em>excitement</em> là danh từ; <em>excitedly</em> là trạng từ không đứng sau <em>to be</em> để chỉ cảm xúc.</p>
+                        `
+                    },
+                    {
+                        id: 35,
+                        prompt: `
+                            <div class="text-xs font-extrabold text-purple-600 uppercase mb-1">Writing – Question 7 (Câu 35):</div>
+                            <p class="font-bold text-slate-800">Smartphone can be a great learning tool but you need to think of how to use it __________. <strong>(EFFECT)</strong></p>
+                        `,
+                        options: [
+                            { text: "effectively", isCorrect: true },
+                            { text: "effective", isCorrect: false },
+                            { text: "effectiveness", isCorrect: false },
+                            { text: "effect", isCorrect: false }
+                        ],
+                        explanation: `
+                            <p><strong>1. Dịch câu hoàn chỉnh:</strong> "Điện thoại thông minh có thể là một công cụ học tập tuyệt vời nhưng bạn cần suy nghĩ về cách sử dụng nó <u>một cách hiệu quả</u>."</p>
+                            <p><strong>2. Phân tích & dịch nghĩa 4 đáp án:</strong></p>
+                            <ul class="list-disc pl-5 space-y-1">
+                                <li><strong>effectively</strong> (adv): một cách hiệu quả.</li>
+                                <li><strong>effective</strong> (adj): có hiệu quả.</li>
+                                <li><strong>effectiveness</strong> (n): tính hiệu quả, sự hữu hiệu.</li>
+                                <li><strong>effect</strong> (n/v): tác động, ảnh hưởng.</li>
+                            </ul>
+                            <p><strong>3. Tại sao đáp án "effectively" đúng?</strong> Chỗ trống đứng cuối mệnh đề, bổ nghĩa cho động từ thường <em>"use"</em> (sử dụng như thế nào?) → cần một trạng từ chỉ thể cách là <strong>effectively</strong>.</p>
+                            <p><strong>4. Tại sao 3 đáp án còn lại sai?</strong> <em>effective</em> là tính từ không bổ nghĩa cho động từ thường <em>use</em>; <em>effectiveness</em> và <em>effect</em> là danh từ.</p>
+                        `
+                    },
+                    {
+                        id: 36,
+                        prompt: `
+                            <div class="text-xs font-extrabold text-purple-600 uppercase mb-1">Writing – Question 8 (Câu 36):</div>
+                            <p class="font-bold text-slate-800">Have you ever hoped __________ your idol in real life? <strong>(SEE)</strong></p>
+                        `,
+                        options: [
+                            { text: "to see", isCorrect: true },
+                            { text: "seeing", isCorrect: false },
+                            { text: "see", isCorrect: false },
+                            { text: "saw", isCorrect: false }
+                        ],
+                        explanation: `
+                            <p><strong>1. Dịch câu hoàn chỉnh:</strong> "Bạn đã bao giờ hy vọng <u>được gặp</u> thần tượng của mình ngoài đời thực chưa?"</p>
+                            <p><strong>2. Phân tích & dịch nghĩa 4 đáp án:</strong></p>
+                            <ul class="list-disc pl-5 space-y-1">
+                                <li><strong>to see</strong> (to-infinitive): được gặp, nhìn thấy.</li>
+                                <li><strong>seeing</strong> (V-ing): việc gặp.</li>
+                                <li><strong>see</strong> (V nguyên mẫu): gặp.</li>
+                                <li><strong>saw</strong> (V2 quá khứ): đã gặp.</li>
+                            </ul>
+                            <p><strong>3. Tại sao đáp án "to see" đúng?</strong> Ta có cấu trúc động từ (Unit 3 & Unit 5 - Grade 10): <strong>hope + to V</strong> (hy vọng làm điều gì đó) → chọn <strong>to see</strong>.</p>
+                            <p><strong>4. Tại sao 3 đáp án còn lại sai?</strong> Động từ <em>hope</em> không đi kèm với <em>V-ing</em>, <em>V nguyên mẫu không to</em> hay động từ chia quá khứ <em>saw</em>.</p>
+                        `
+                    }
+                ]
+            },
+            {
+                sectionTitle: "Part 3: Rearrange the words / phrases (Questions 37 - 40 / Writing Q9 - Q12)",
+                sectionSubtitle: "Rearrange the words / phrases to make meaningful sentences.",
+                questions: [
+                    {
+                        id: 37,
+                        prompt: `
+                            <div class="text-xs font-extrabold text-purple-600 uppercase mb-1">Writing – Question 9 (Câu 37):</div>
+                            <p class="font-bold text-slate-800 bg-slate-100 p-3 rounded-xl border border-slate-200">can / Robots / at / work / days off / , a constant speed / no breaks / with / , or holiday time.</p>
+                        `,
+                        options: [
+                            { text: "Robots can work at a constant speed with no breaks, days off, or holiday time.", isCorrect: true },
+                            { text: "Robots can work with no breaks, days off, at a constant speed, or holiday time.", isCorrect: false },
+                            { text: "Robots at a constant speed can work with no breaks, days off, or holiday time.", isCorrect: false },
+                            { text: "Robots can work at a constant speed with days off, no breaks, or holiday time.", isCorrect: false }
+                        ],
+                        explanation: `
+                            <p><strong>1. Dịch câu hoàn chỉnh:</strong> "Người máy có thể làm việc ở một tốc độ không đổi mà không cần nghỉ giải lao, ngày nghỉ phép hay thời gian nghỉ lễ."</p>
+                            <p><strong>2. Phân tích 4 đáp án:</strong></p>
+                            <ul class="list-disc pl-5 space-y-1">
+                                <li><strong>Robots can work at a constant speed with no breaks, days off, or holiday time.</strong>: Trật tự từ tự nhiên, chuẩn xác về ngữ pháp và dấu câu.</li>
+                                <li><strong>Robots can work with no breaks, days off, at a constant speed, or holiday time.</strong>: Sai vì nhét cụm trạng ngữ <em>at a constant speed</em> vào giữa chuỗi liệt kê danh từ.</li>
+                                <li><strong>Robots at a constant speed can work with no breaks, days off, or holiday time.</strong>: Đặt cụm <em>at a constant speed</em> sai vị trí trước động từ khuyết thiếu <em>can</em>.</li>
+                                <li><strong>Robots can work at a constant speed with days off, no breaks, or holiday time.</strong>: Sai nghĩa vì từ <em>no</em> đứng trước <em>breaks</em> để phủ định chung cho cả chuỗi liệt kê (không nghỉ giải lao, ngày nghỉ hay lễ).</li>
+                            </ul>
+                            <p><strong>3. Tại sao đáp án A đúng?</strong> Cấu trúc câu chuẩn (Unit 5 - Inventions): Chủ ngữ <em>Robots</em> + động từ <em>can work</em> + cụm trạng ngữ chỉ cách thức <em>at a constant speed</em> + <em>with no breaks, days off, or holiday time</em>.</p>
+                            <p><strong>4. Tại sao 3 đáp án còn lại sai?</strong> Đều sắp xếp sai trật tự cụm trạng ngữ hoặc phá vỡ cấu trúc liệt kê phủ định <em>with no A, B, or C</em>.</p>
+                        `
+                    },
+                    {
+                        id: 38,
+                        prompt: `
+                            <div class="text-xs font-extrabold text-purple-600 uppercase mb-1">Writing – Question 10 (Câu 38):</div>
+                            <p class="font-bold text-slate-800 bg-slate-100 p-3 rounded-xl border border-slate-200">to / show / and / your responsibility / without / commitment / your family / is / do / your chores / to / complaining / A good way / or / being asked.</p>
+                        `,
+                        options: [
+                            { text: "A good way to show your responsibility and commitment to your family is to do your chores without complaining or being asked.", isCorrect: true },
+                            { text: "A good way to show your family is to do your chores without complaining or being asked responsibility and commitment.", isCorrect: false },
+                            { text: "A good way to do your chores without complaining or being asked is to show your family responsibility and commitment.", isCorrect: false },
+                            { text: "A good way to show your responsibility and commitment is to do your chores to your family without complaining or being asked.", isCorrect: false }
+                        ],
+                        explanation: `
+                            <p><strong>1. Dịch câu hoàn chỉnh:</strong> "Một cách tốt để thể hiện trách nhiệm và sự gắn bó của bạn đối với gia đình là làm việc nhà mà không phàn nàn hay đợi bị nhắc nhở."</p>
+                            <p><strong>2. Phân tích 4 đáp án:</strong></p>
+                            <ul class="list-disc pl-5 space-y-1">
+                                <li><strong>A good way to show your responsibility and commitment to your family is to do your chores without complaining or being asked.</strong>: Đúng chuẩn câu trích từ bài đọc Unit 1 (Family Life) Tiếng Anh 10.</li>
+                                <li><strong>A good way to show your family is to do your chores without complaining or being asked responsibility and commitment.</strong>: Sai hoàn toàn trật tự tân ngữ của động từ <em>show</em>.</li>
+                                <li><strong>A good way to do your chores without complaining or being asked is to show your family responsibility and commitment.</strong>: Đảo ngược logic nguyên nhân – mục đích (làm việc nhà là cách để thể hiện trách nhiệm, chứ không phải ngược lại).</li>
+                                <li><strong>A good way to show your responsibility and commitment is to do your chores to your family without complaining or being asked.</strong>: Sai cụm giới từ vì <em>commitment to your family</em> (sự tận tâm/gắn bó với gia đình) phải đi liền nhau.</li>
+                            </ul>
+                            <p><strong>3. Tại sao đáp án A đúng?</strong> Cấu trúc: <strong>A good way to V1 (show your responsibility and commitment to your family) + is + to V2 (do your chores without complaining or being asked)</strong>.</p>
+                            <p><strong>4. Tại sao 3 đáp án còn lại sai?</strong> B sai ngữ pháp; C sai logic ngữ nghĩa; D tách rời cụm <em>commitment to your family</em>.</p>
+                        `
+                    },
+                    {
+                        id: 39,
+                        prompt: `
+                            <div class="text-xs font-extrabold text-purple-600 uppercase mb-1">Writing – Question 11 (Câu 39):</div>
+                            <p class="font-bold text-slate-800 bg-slate-100 p-3 rounded-xl border border-slate-200">achievements / Scientists / in / have / great / technology / made / and / information /.</p>
+                        `,
+                        options: [
+                            { text: "Scientists have made great achievements in information and technology.", isCorrect: true },
+                            { text: "Scientists have made in information and technology great achievements.", isCorrect: false },
+                            { text: "Great achievements have made scientists in information and technology.", isCorrect: false },
+                            { text: "Scientists in information and technology have made great achievements.", isCorrect: false }
+                        ],
+                        explanation: `
+                            <p><strong>1. Dịch câu hoàn chỉnh:</strong> "Các nhà khoa học đã đạt được những thành tựu to lớn trong lĩnh vực công nghệ thông tin."</p>
+                            <p><strong>2. Phân tích 4 đáp án:</strong></p>
+                            <ul class="list-disc pl-5 space-y-1">
+                                <li><strong>Scientists have made great achievements in information and technology.</strong>: Cấu trúc chuẩn <em>make achievements in + lĩnh vực</em>.</li>
+                                <li><strong>Scientists have made in information and technology great achievements.</strong>: Tách rời động từ <em>made</em> và tân ngữ <em>great achievements</em> không tự nhiên.</li>
+                                <li><strong>Great achievements have made scientists in information and technology.</strong>: Sai nghĩa hoàn toàn ("Những thành tựu đã tạo ra các nhà khoa học").</li>
+                                <li><strong>Scientists in information and technology have made great achievements.</strong>: Thu hẹp chủ ngữ thành "các nhà khoa học trong ngành CNTT" thay vì cụm cố định <em>achievements in information and technology</em>.</li>
+                            </ul>
+                            <p><strong>3. Tại sao đáp án A đúng?</strong> Ta có cụm từ cố định (collocation): <strong>make great achievements in + N</strong> = đạt được những thành tựu to lớn trong lĩnh vực gì.</p>
+                            <p><strong>4. Tại sao 3 đáp án còn lại sai?</strong> C sai chủ ngữ – tân ngữ; B và D phá vỡ cụm collocation chuẩn <em>make great achievements in...</em></p>
+                        `
+                    },
+                    {
+                        id: 40,
+                        prompt: `
+                            <div class="text-xs font-extrabold text-purple-600 uppercase mb-1">Writing – Question 12 (Câu 40):</div>
+                            <p class="font-bold text-slate-800 bg-slate-100 p-3 rounded-xl border border-slate-200">when / I / talking to / asked / a friend / the / me / teacher / a question. / was</p>
+                        `,
+                        options: [
+                            { text: "I was talking to a friend when the teacher asked me a question.", isCorrect: true },
+                            { text: "When I talked to a friend, the teacher was asking me a question.", isCorrect: false },
+                            { text: "I was talking to a friend when the teacher was asking me a question.", isCorrect: false },
+                            { text: "The teacher asked me when I was talking to a friend a question.", isCorrect: false }
+                        ],
+                        explanation: `
+                            <p><strong>1. Dịch câu hoàn chỉnh:</strong> "Tôi đang nói chuyện với một người bạn thì giáo viên hỏi tôi một câu hỏi."</p>
+                            <p><strong>2. Phân tích 4 đáp án:</strong></p>
+                            <ul class="list-disc pl-5 space-y-1">
+                                <li><strong>I was talking to a friend when the teacher asked me a question.</strong>: Hành động đang diễn ra (<em>was talking</em>) + <em>when</em> + hành động bất ngờ xen vào (<em>asked</em>).</li>
+                                <li><strong>When I talked to a friend, the teacher was asking me a question.</strong>: Dùng sai trật tự từ gốc và sai bản chất 2 hành động.</li>
+                                <li><strong>I was talking to a friend when the teacher was asking me a question.</strong>: Thừa một trợ động từ <em>was</em> so với đề bài (đề chỉ cho 1 từ <em>was</em>).</li>
+                                <li><strong>The teacher asked me when I was talking to a friend a question.</strong>: Tách rời cụm <em>asked me a question</em> (hỏi tôi một câu hỏi) gây sai cấu trúc.</li>
+                            </ul>
+                            <p><strong>3. Tại sao đáp án A đúng?</strong> Cấu trúc phối hợp thì Quá khứ tiếp diễn và Quá khứ đơn với <em>when</em>: <strong>S1 + was/were + V-ing + when + S2 + V2/ed</strong> (<em>ask somebody a question</em> = hỏi ai một câu hỏi).</p>
+                            <p><strong>4. Tại sao 3 đáp án còn lại sai?</strong> B đảo ngược ý; C tự ý thêm từ <em>was</em> không có trong đề; D tách sai tân ngữ kép <em>asked me a question</em>.</p>
+                        `
+                    }
+                ]
+            }
+        ];
+
+        // ==========================================
+        // 4. SHUFFLE ALGORITHM & STATE MANAGEMENT
+        // ==========================================
+        let userAnswers = {}; // { questionId: { selectedIndex, isCorrect, shuffledOptions } }
+        let preparedSections = [];
+
+        // Fisher-Yates Shuffle
+        function shuffleArray(array) {
+            const arr = array.map(item => ({ ...item }));
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        function prepareQuizData() {
+            userAnswers = {};
+            preparedSections = quizSections.map(sec => ({
+                ...sec,
+                questions: sec.questions.map(q => ({
+                    ...q,
+                    shuffledOptions: shuffleArray(q.options)
+                }))
+            }));
+        }
+
+        // ==========================================
+        // 5. RENDER QUIZ UI
+        // ==========================================
+        function renderQuiz() {
+            const container = document.getElementById('quizContainer');
+            container.innerHTML = '';
+
+            preparedSections.forEach((sec, secIndex) => {
+                // Section Header + Optional Passage Card
+                const sectionWrapper = document.createElement('section');
+                sectionWrapper.className = 'space-y-5';
+
+                let passageBlock = '';
+                if (sec.passageHTML) {
+                    passageBlock = `
+                        <div class="passage-box mt-4 shadow-sm">
+                            ${sec.passageTitle ? `<h3 class="text-center font-black text-lg sm:text-xl text-purple-900 mb-3 tracking-wide">${sec.passageTitle}</h3>` : ''}
+                            <div class="text-sm sm:text-base">${sec.passageHTML}</div>
+                        </div>
+                    `;
+                }
+
+                const headerCard = document.createElement('div');
+                headerCard.className = 'game-card p-5 sm:p-6 border-l-8 border-l-purple-600';
+                headerCard.innerHTML = `
+                    <div class="inline-block bg-purple-100 text-purple-800 text-xs font-black px-3 py-1 rounded-full mb-2">
+                        📚 PHẦN ${secIndex + 1}
+                    </div>
+                    <h2 class="text-lg sm:text-xl font-black text-slate-800 mb-1">${sec.sectionTitle}</h2>
+                    <p class="text-sm sm:text-base font-bold text-slate-600">${sec.sectionSubtitle}</p>
+                    ${passageBlock}
+                `;
+                sectionWrapper.appendChild(headerCard);
+
+                // Questions List
+                const letters = ['A', 'B', 'C', 'D'];
+                sec.questions.forEach(q => {
+                    const qCard = document.createElement('div');
+                    qCard.id = `q-card-${q.id}`;
+                    qCard.className = 'game-card p-5 sm:p-6';
+
+                    const optionsHTML = q.shuffledOptions.map((opt, idx) => `
+                        <button
+                            type="button"
+                            id="opt-${q.id}-${idx}"
+                            onclick="handleSelectOption(${q.id}, ${idx})"
+                            class="option-btn"
+                        >
+                            <span class="opt-badge">${letters[idx]}</span>
+                            <span class="leading-snug pt-0.5">${opt.text}</span>
+                        </button>
+                    `).join('');
+
+                    qCard.innerHTML = `
+                        <div class="flex items-start justify-between gap-3 mb-4">
+                            <div class="text-base sm:text-lg font-extrabold text-slate-800 leading-relaxed flex-1">
+                                ${q.prompt}
+                            </div>
+                            <span id="status-badge-${q.id}" class="hidden shrink-0 text-xs font-black px-3 py-1 rounded-full"></span>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5" id="options-grid-${q.id}">
+                            ${optionsHTML}
+                        </div>
+
+                        <!-- Instant Detailed Explanation Box -->
+                        <div id="exp-${q.id}" class="explanation-box hidden mt-5 p-4 sm:p-5 text-sm sm:text-base text-slate-700 space-y-2.5 leading-relaxed">
+                        </div>
+                    `;
+
+                    sectionWrapper.appendChild(qCard);
+                });
+
+                container.appendChild(sectionWrapper);
+            });
+
+            updateStatsBar();
+        }
+
+        // ==========================================
+        // 6. INSTANT GRADING & EXPLANATION HANDLER
+        // ==========================================
+        function handleSelectOption(questionId, selectedIdx) {
+            // Prevent re-answering once selected
+            if (userAnswers[questionId]) return;
+
+            // Find question object
+            let targetQuestion = null;
+            for (const sec of preparedSections) {
+                const found = sec.questions.find(q => q.id === questionId);
+                if (found) {
+                    targetQuestion = found;
+                    break;
+                }
+            }
+            if (!targetQuestion) return;
+
+            const chosenOption = targetQuestion.shuffledOptions[selectedIdx];
+            const isCorrect = chosenOption.isCorrect;
+
+            // Record answer
+            userAnswers[questionId] = {
+                selectedIndex: selectedIdx,
+                isCorrect: isCorrect
+            };
+
+            const letters = ['A', 'B', 'C', 'D'];
+            let correctLetter = '';
+            let correctText = '';
+
+            // Style all option buttons for this question
+            targetQuestion.shuffledOptions.forEach((opt, idx) => {
+                const btn = document.getElementById(`opt-${questionId}-${idx}`);
+                btn.disabled = true;
+
+                if (opt.isCorrect) {
+                    btn.classList.add('correct');
+                    correctLetter = letters[idx];
+                    correctText = opt.text;
+                } else if (idx === selectedIdx && !isCorrect) {
+                    btn.classList.add('wrong');
+                } else {
+                    btn.classList.add('opacity-65');
+                }
+            });
+
+            // Update Passage Blank Pill if applicable
+            if (targetQuestion.blankId) {
+                const blankEl = document.getElementById(targetQuestion.blankId);
+                if (blankEl) {
+                    blankEl.textContent = `(${questionId}) ${correctText}`;
+                    blankEl.classList.add('filled-correct');
+                }
+            }
+
+            // Status badge on question card
+            const statusBadge = document.getElementById(`status-badge-${questionId}`);
+            statusBadge.classList.remove('hidden');
+            if (isCorrect) {
+                statusBadge.textContent = '🎉 Chính xác!';
+                statusBadge.className = 'shrink-0 text-xs font-black px-3 py-1 rounded-full bg-emerald-100 text-emerald-700 border border-emerald-300';
+                playCorrectSound();
+                triggerConfetti();
+            } else {
+                statusBadge.textContent = '💡 Chưa đúng rồi!';
+                statusBadge.className = 'shrink-0 text-xs font-black px-3 py-1 rounded-full bg-rose-100 text-rose-700 border border-rose-300';
+                playWrongSound();
+            }
+
+            // Show Instant Detailed Explanation
+            const expBox = document.getElementById(`exp-${questionId}`);
+            expBox.classList.remove('hidden');
+            expBox.style.borderColor = isCorrect ? '#00D26A' : '#FF4757';
+            expBox.innerHTML = `
+                <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b-2 border-slate-200">
+                    <span class="font-black text-base ${isCorrect ? 'text-emerald-600' : 'text-rose-600'}">
+                        ${isCorrect ? '✅ TUYỆT VỜI! Con đã chọn đúng.' : '❌ TIẾC QUÁ! Hãy xem kỹ giải thích bên dưới nha.'}
+                    </span>
+                    <span class="bg-emerald-600 text-white text-xs sm:text-sm font-black px-3 py-1 rounded-xl shadow-sm">
+                        Đáp án đúng: ${correctLetter}. ${correctText}
+                    </span>
+                </div>
+                <div class="pt-1 space-y-2">
+                    <div class="font-black text-purple-800 text-sm uppercase tracking-wide">📖 GIẢI THÍCH SIÊU CHI TIẾT (MS LÊ HẰNG ENGLISH):</div>
+                    ${targetQuestion.explanation}
+                </div>
+            `;
+
+            updateStatsBar();
+        }
+
+        // ==========================================
+        // 7. STATS BAR, SUBMIT POPUP & RESET
+        // ==========================================
+        function updateStatsBar() {
+            const total = 40;
+            const answeredKeys = Object.keys(userAnswers);
+            const answered = answeredKeys.length;
+            let correct = 0;
+            let wrong = 0;
+
+            answeredKeys.forEach(k => {
+                if (userAnswers[k].isCorrect) correct++;
+                else wrong++;
+            });
+
+            document.getElementById('answeredCount').textContent = answered;
+            document.getElementById('correctCount').textContent = correct;
+            document.getElementById('wrongCount').textContent = wrong;
+
+            const pct = Math.round((answered / total) * 100);
+            document.getElementById('progressBar').style.width = `${pct}%`;
+        }
+
+        function submitQuiz() {
+            const total = 40;
+            const answeredKeys = Object.keys(userAnswers);
+            let correct = 0;
+            answeredKeys.forEach(k => {
+                if (userAnswers[k].isCorrect) correct++;
+            });
+
+            const percent = Math.round((correct / total) * 100);
+            const scale10 = ((correct / total) * 10).toFixed(2);
+
+            document.getElementById('modalScore').textContent = correct;
+            document.getElementById('modalPercent').textContent = `${percent}%`;
+            document.getElementById('modalScale10').textContent = scale10;
+
+            const unansweredNote = document.getElementById('modalUnansweredNote');
+            if (answeredKeys.length < total) {
+                unansweredNote.classList.remove('hidden');
+                unansweredNote.textContent = `⚠️ Lưu ý: Con mới hoàn thành ${answeredKeys.length}/${total} câu. Còn ${total - answeredKeys.length} câu chưa chọn đáp án!`;
+            } else {
+                unansweredNote.classList.add('hidden');
+            }
+
+            let feedback = '';
+            let emoji = '';
+
+            if (percent < 50) {
+                emoji = '💪';
+                feedback = '“Điểm lần này chưa cao lắm, con cố gắng đọc kỹ giải thích đáp án và làm lại nha. Cô tin con sẽ làm tốt hơn ở lần sau!”';
+            } else if (percent < 90) {
+                // Covers 50% - 89% (including 60-80%)
+                emoji = '🌟';
+                feedback = '“Con đã có tiến bộ khá ổn rồi, con cố gắng đọc kỹ giải thích đáp án và làm lại nha. Cô tin con sẽ làm tốt hơn ở lần sau!”';
+            } else {
+                // 90% - 100%
+                emoji = '👑';
+                feedback = '“Làm tốt lắm, con cố gắng ring điểm 10 ở lần sau nha!”';
+                triggerConfetti();
+                playCorrectSound();
+            }
+
+            document.getElementById('modalEmoji').textContent = emoji;
+            document.getElementById('modalFeedback').textContent = feedback;
+
+            const modal = document.getElementById('resultModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeModal() {
+            const modal = document.getElementById('resultModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function resetQuiz() {
+            prepareQuizData();
+            renderQuiz();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Initialize App on Load
+        window.onload = function () {
+            initFloatingBackground();
+            prepareQuizData();
+            renderQuiz();
+        };
+    </script>
+</body>
+</html>
